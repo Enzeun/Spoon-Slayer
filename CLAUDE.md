@@ -21,10 +21,13 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 
 - **현지화**: 화면에 나오는 모든 글자는 Unity Localization(com.unity.localization) String Table로 관리한다. 코드·프리팹에 문자열을 직접 쓰지 않는다. 기본 로케일 ko, 키는 `분류.대상.내용` 3단(예: `ui.result.hitcount`). 분류는 String Table Collection 이름의 소문자(`ui`, `combat`, `spoon`, `boss`, `dialogue`).
 - **텍스트**: TextMeshPro + Localize String Event. 문장을 조각내 이어 붙이지 않고 Smart String `{0}`을 쓴다.
-- **입력**: 좌클릭 **연타** = 공격(클릭 1번 = 1타, 초당 상한은 SO 값). 패링·막기 없음. 나머지 조작은 GDD "조작" 표를 따르되 제안 단계다.
+- **입력**: 좌클릭 **연타** = 공격(클릭 1번 = 1타, 초당 상한은 SO 값). 우클릭 **누르는 순간** = 패링 판정(막기 없음, 누르고 있어도 효과 없음). 매달리기 없음. 나머지 조작은 GDD "조작" 표를 따른다.
 - **톤**: 게임 전체는 병맛이지만 보스는 끝까지 진지하게 연기한다. 보스 이름·대사·연출을 웃기게 만들지 않는다.
 - **그래픽**: 1인칭 3D. 아트는 AI 생성과 에셋스토어.
-- **멀티플레이**: 스택은 미결정(NGO + Steam P2P 또는 Photon Fusion). 정해지기 전에는 네트워크 코드를 쓰지 않는다. 보스 판정은 호스트, 래그돌은 로컬 처리가 원칙(제안).
+- **멀티플레이 (확정 2026-12-10)**: NGO + Steam P2P(Facepunch Transport), 호스트 권한. 1주차에는 네트워크 코드를 쓰지 않지만, 나중에 붙이기 쉽게 구조를 나눈다.
+  - 입력과 동작을 분리한다(입력 → 의도 → 동작). 보스 체력은 한 곳(보스)에서만 바꾼다.
+  - 내 타격 연출·데미지 숫자·패링 판정은 로컬에서 즉시 처리한다. 결과만 나중에 서버로 보낸다.
+- **플레이어 이동**: CharacterController 직접 구현. 패링 실패로 날아갈 때만 래그돌로 바꾼다.
 - **폴더**:
   - 스크립트는 `Assets/_Enzeun/Scripts/` 아래 기능별 폴더(Player, Combat, Spoon, Boss, Network, UI, Localization)로 나눈다.
   - **서드파티 에셋은 `Assets/Imports/` 아래에 둔다(확정 2026-12-09).** 지금 Feel, DamageNumbersPro가 여기 있다. 옮길 때는 Unity 안에서 옮겨 `.meta`(GUID)를 유지한다.
@@ -34,22 +37,32 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 
 ## 진행 상황
 
-### 현재 저장소 상태 (2026-12-09 기준)
+### 현재 저장소 상태 (2026-12-10 기준)
 
 - **Unity 프로젝트는 저장소 루트가 아니라 `SpoonSlayer/` 하위 폴더다.** 이 파일의 `Assets/...` 경로는 모두 `SpoonSlayer/Assets/...`를 뜻한다. Unity 6000.3.30f1(6.3 LTS), Universal 3D(URP) 템플릿.
-- 아직 없는 것: `Assets/_Enzeun/` 폴더 구조, 멀티플레이 패키지(스택 미결정).
+- `_Enzeun` 뼈대 (2026-12-10):
+  - `Data/`: 수치 SO 에셋 `CombatData`(타격·패링·그로기), `PlayerData`(체력·이동), `SpoonData`(재질별 데미지). 스크립트는 `Scripts/Combat|Player|Spoon/`, 네임스페이스 `Enzeun.SO`.
+  - `Scenes/Prototype_Combat.unity`: 빌드 씬 목록의 유일한 씬. 지금은 바닥(Plane)과 기본 카메라·조명뿐.
+  - `Localization/`: `LocalizationSettings`, 로케일 ko(프로젝트·시작 로케일)·en, String Table Collection `UI`·`Combat`·`Spoon`·`Boss`·`Dialogue`(키는 아직 없음).
+  - `Assets/AddressableAssetsData/`는 Localization이 자동으로 만든 것이다. 옮기지 않는다.
+- 1인칭 이동 (2026-12-10):
+  - 입력 에셋 `Input/SpoonSlayerInput.inputactions`(키보드·마우스 전용: Move, Look, Attack, Parry, Jump, Sprint). C# 래퍼 `Scripts/Player/SpoonSlayerInput.cs`는 자동 생성 파일이라 직접 고치지 않는다.
+  - `PlayerInputReader`(입력 → `PlayerIntent`, 실행 순서 -100) → `PlayerLook`(-50, 몸 yaw·카메라 받침 pitch) → `PlayerMotor`(CharacterController 걷기·달리기·점프·중력). 동작 컴포넌트는 입력 장치를 직접 읽지 않는다.
+  - `Prefabs/Player.prefab`을 프로토타입 씬에 배치. 씬의 기본 Main Camera는 지웠다. `TestGeometry`(상자, 30도 경사, 높이 15m 기둥)는 감 잡기용 임시 지형이다.
+  - 템플릿의 `Assets/InputSystem_Actions.inputactions`는 쓰지 않는다(지울지 미정).
+- 아직 없는 것: 게임플레이 코드, asmdef(지금은 Assembly-CSharp), 멀티플레이 패키지(NGO는 2주차에 설치).
 
 ### 미결정 (사용자 확인 필요)
 
 1. GDD "남은 확인 사항" 표 참고.
-2. 프로토타입 전에 꼭 필요한 것: **멀티플레이 스택**(2주차 2인 온라인에 필요).
 
 ### 다음 할 일
 
-1. GDD v2를 사용자와 검토하고 "남은 확인 사항" 중 프로토타입에 필요한 것부터 정한다.
-2. `Assets/_Enzeun/` 폴더 구조 만들기(Scripts 아래 기능별 폴더, SO, Prefabs, Scenes 등).
-3. 멀티플레이 스택이 정해지면 그 패키지 설치.
-4. GDD 프로토타입 1주차 체크리스트 진행.
+1. 1주차: 이동 손맛 확인(사용자가 Play 모드에서 직접). 수치는 `PlayerData` 에셋에서 조정.
+2. 1주차: 좌클릭 연타 레이캐스트 타격(초당 상한), DamageNumbersPro "1", Feel 타격 피드백.
+3. 1주차: 임시 바위 거인(프리미티브 조합), 체력, "남은 숟가락질" UI.
+4. 1주차: 발 구르기(빛 전조), 우클릭 패링 판정, 실패 시 래그돌로 날아가기.
+5. 2주차: NGO 설치, 2인 온라인, 전원 패링 그로기.
 
 ## 함정
 

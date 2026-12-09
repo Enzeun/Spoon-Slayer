@@ -1,0 +1,83 @@
+using Sirenix.OdinInspector;
+using UnityEngine;
+
+namespace Enzeun.SO
+{
+    /// <summary>
+    /// 플레이어 수치 설정. 체력은 GDD "초기 수치" 표(100)를 따른다.
+    /// 이동 수치는 GDD에 없는 임시값이라 프로토타입에서 조정한다.
+    /// 이동은 CharacterController로 직접 구현한다(GDD 결정 2026-12-10).
+    /// </summary>
+    [CreateAssetMenu(fileName = "PlayerData", menuName = "Enzeun/Player Data")]
+    public class PlayerData : ScriptableObject
+    {
+        #region Health
+
+        [BoxGroup("체력"), SerializeField, LabelText("최대 체력"), MinValue(1)]
+        private int _maxHp = 100;
+
+        public int MaxHp => _maxHp;
+
+        #endregion
+
+        #region Move
+
+        [BoxGroup("이동 (임시)"), SerializeField, LabelText("걷기 속도(m/s)"), MinValue(0f)]
+        private float _walkSpeed = 5f;
+
+        [BoxGroup("이동 (임시)"), SerializeField, LabelText("달리기 속도(m/s)"), MinValue(0f)]
+        private float _runSpeed = 8f;
+
+        [BoxGroup("이동 (임시)"), SerializeField, LabelText("점프 높이(m)"), MinValue(0f)]
+        private float _jumpHeight = 1.2f;
+
+        [BoxGroup("이동 (임시)"), SerializeField, LabelText("중력(m/s²)"), MaxValue(0f)]
+        private float _gravity = -20f;
+
+        [BoxGroup("이동 (임시)"), SerializeField, LabelText("낙하 중력 배율"), MinValue(1f)]
+        [Tooltip("떨어질 때만 중력에 곱한다. 1이면 둥둥 뜨고, 클수록 빨리 떨어진다. 점프 높이에는 영향이 없다.")]
+        private float _fallGravityMultiplier = 2f;
+
+        [BoxGroup("이동 (임시)"), SerializeField, LabelText("최대 낙하 속도(m/s)"), MinValue(1f)]
+        private float _maxFallSpeed = 40f;
+
+        [BoxGroup("이동 (임시)"), SerializeField, LabelText("마우스 감도(도/픽셀)"), MinValue(0.01f)]
+        private float _lookSensitivity = 0.1f;
+
+        [BoxGroup("이동 (임시)"), SerializeField, LabelText("위아래 시점 한계(도)"), Range(10f, 89f)]
+        private float _maxLookPitch = 85f;
+
+        public float WalkSpeed => _walkSpeed;
+        public float RunSpeed => _runSpeed;
+        public float JumpHeight => _jumpHeight;
+        public float Gravity => _gravity;
+        public float FallGravityMultiplier => _fallGravityMultiplier;
+        public float MaxFallSpeed => _maxFallSpeed;
+        public float LookSensitivity => _lookSensitivity;
+        public float MaxLookPitch => _maxLookPitch;
+
+        #endregion
+
+        #region Landing
+
+        [BoxGroup("착지 연출 (임시)"), SerializeField, LabelText("연출 시작 낙하 속도(m/s)"), MinValue(0f)]
+        [Tooltip("이보다 느리게 떨어지면 카메라가 눌리지 않는다. 턱에서 내려올 때마다 흔들리지 않게.")]
+        private float _landingMinSpeed = 4f;
+
+        [BoxGroup("착지 연출 (임시)"), SerializeField, LabelText("낙하 속도 1당 눌림(m)"), MinValue(0f)]
+        private float _landingDipPerSpeed = 0.02f;
+
+        [BoxGroup("착지 연출 (임시)"), SerializeField, LabelText("최대 눌림(m)"), MinValue(0f)]
+        private float _landingMaxDip = 0.35f;
+
+        [BoxGroup("착지 연출 (임시)"), SerializeField, LabelText("눌림 시간(초)"), MinValue(0.01f)]
+        private float _landingDipDuration = 0.25f;
+
+        public float LandingMinSpeed => _landingMinSpeed;
+        public float LandingDipPerSpeed => _landingDipPerSpeed;
+        public float LandingMaxDip => _landingMaxDip;
+        public float LandingDipDuration => _landingDipDuration;
+
+        #endregion
+    }
+}

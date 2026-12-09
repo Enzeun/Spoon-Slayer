@@ -1,0 +1,208 @@
+{
+    "name": "SpoonSlayerInput",
+    "maps": [
+        {
+            "name": "Player",
+            "id": "1dceae6d-650e-4010-9bd2-808d8d83ad58",
+            "actions": [
+                {
+                    "name": "Move",
+                    "type": "Value",
+                    "id": "ba1b25c6-c8dc-4ab9-b347-070e74f76c77",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                }
+,
+                {
+                    "name": "Look",
+                    "type": "Value",
+                    "id": "cc09aaa5-dd7f-450e-9b24-89ffd50add3a",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                }
+,
+                {
+                    "name": "Attack",
+                    "type": "Button",
+                    "id": "948c1926-a02e-4cde-8e82-5e05f53eb2e5",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+,
+                {
+                    "name": "Parry",
+                    "type": "Button",
+                    "id": "23a2964b-614e-4440-9e8a-511a4ca0e9cb",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+,
+                {
+                    "name": "Jump",
+                    "type": "Button",
+                    "id": "3eab73da-a930-4b20-87ad-b2aeb26ac6a2",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+,
+                {
+                    "name": "Sprint",
+                    "type": "Button",
+                    "id": "b6b8479e-0865-4ddd-b195-40cb82fd6f03",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "WASD",
+                    "id": "e9698e43-a1be-48a5-8779-bffece636ab8",
+                    "path": "2DVector",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Move",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "up",
+                    "id": "1b935c1c-a459-4d1c-b57b-2c0d34a0c272",
+                    "path": "<Keyboard>/w",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Move",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                }
+,
+                {
+                    "name": "down",
+                    "id": "1730ff5e-c050-49b1-a070-b4e3b53c736a",
+                    "path": "<Keyboard>/s",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Move",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                }
+,
+                {
+                    "name": "left",
+                    "id": "13030af8-e13a-4eae-b50c-0c40259b1dd9",
+                    "path": "<Keyboard>/a",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Move",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                }
+,
+                {
+                    "name": "right",
+                    "id": "251f83ea-70f5-4dec-a291-17a7abf4a7bf",
+                    "path": "<Keyboard>/d",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Move",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                }
+,
+                {
+                    "name": "",
+                    "id": "2936be37-8c8d-4c8d-bedc-4d1323ce26b4",
+                    "path": "<Mouse>/delta",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Look",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+,
+                {
+                    "name": "",
+                    "id": "578cea1b-4d1e-4060-b660-f33f2e18b042",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Attack",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+,
+                {
+                    "name": "",
+                    "id": "11d6db72-3439-4909-85bc-a391332cdaf7",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Parry",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+,
+                {
+                    "name": "",
+                    "id": "85ac33f0-4918-4fc7-9c6c-43423f74e487",
+                    "path": "<Keyboard>/space",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Jump",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+,
+                {
+                    "name": "",
+                    "id": "85ac33f0-4918-4fc7-9c6c-43423f74e488",
+                    "path": "<Keyboard>/leftShift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Sprint",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": [
+        {
+            "name": "Keyboard&Mouse",
+            "bindingGroup": "Keyboard&Mouse",
+            "devices": [
+                {
+                    "devicePath": "<Keyboard>",
+                    "isOptional": false,
+                    "isOR": false
+                },
+                {
+                    "devicePath": "<Mouse>",
+                    "isOptional": false,
+                    "isOR": false
+                }
+            ]
+        }
+    ]
+}

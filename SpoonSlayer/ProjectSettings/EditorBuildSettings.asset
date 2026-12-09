@@ -4,7 +4,12 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/_Enzeun/Scenes/Prototype_Combat.unity
+    guid: 9d19da3e1129cf54488148df68106ba2
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: 02b30a2457245fa4e93feede37b7c228, type: 2}
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
+    com.unity.localization.settings: {fileID: 11400000, guid: 38a608a586ae17042a75a423234f8603, type: 2}
   m_UseUCBPForAssetBundles: 0
