@@ -72,10 +72,10 @@ namespace Enzeun.SO
         private float _kneelDuration = 0.6f;
 
         [BoxGroup("그로기 연출 (임시)"), SerializeField, LabelText("몸이 내려가는 깊이(m)"), MinValue(0f)]
-        private float _kneelDepth = 9f;
+        private float _kneelDepth = 10f;
 
         [BoxGroup("그로기 연출 (임시)"), SerializeField, LabelText("앞으로 숙이는 각도(도)"), Range(0f, 90f)]
-        private float _kneelPitch = 35f;
+        private float _kneelPitch = 40f;
 
         public float KneelDuration => _kneelDuration;
         public float KneelDepth => _kneelDepth;

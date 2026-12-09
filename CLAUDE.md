@@ -48,9 +48,17 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 - 1인칭 이동 (2026-12-10):
   - 입력 에셋 `Input/SpoonSlayerInput.inputactions`(키보드·마우스 전용: Move, Look, Attack, Parry, Jump, Sprint). C# 래퍼 `Scripts/Player/SpoonSlayerInput.cs`는 자동 생성 파일이라 직접 고치지 않는다.
   - `PlayerInputReader`(입력 → `PlayerIntent`, 실행 순서 -100) → `PlayerLook`(-50, 몸 yaw·카메라 받침 pitch) → `PlayerMotor`(CharacterController 걷기·달리기·점프·중력). 동작 컴포넌트는 입력 장치를 직접 읽지 않는다.
-  - `Prefabs/Player.prefab`을 프로토타입 씬에 배치. 씬의 기본 Main Camera는 지웠다. `TestGeometry`(상자, 30도 경사, 높이 15m 기둥)는 감 잡기용 임시 지형이다.
+  - `Prefabs/Player.prefab`을 프로토타입 씬에 배치. `TestGeometry`(상자, 30도 경사)는 감 잡기용 임시 지형이다.
+  - 카메라: 씬의 Main Camera(CinemachineBrain) + 플레이어 안 `FirstPersonCamera`(CameraPivot에 하드락, 우선순위 10). `PlayerLook`이 회전을 계속 맡는다.
   - 템플릿의 `Assets/InputSystem_Actions.inputactions`는 쓰지 않는다(지울지 미정).
-- 아직 없는 것: 게임플레이 코드, asmdef(지금은 Assembly-CSharp), 멀티플레이 패키지(NGO는 2주차에 설치).
+- 1주차 전투 루프 (2026-12-10 밤, 커밋 `ab9f91a`). 자세한 판단·미검증 목록은 `Docs/작업메모_2026-12-10.md`.
+  - 타격: `SpoonAttack`(연타 레이캐스트, 초당 상한, DamageNumbersPro, Feel) → `BossHitbox` → `BossController.RequestHit`(보스 체력은 여기서만 바뀜, 2주차 ServerRpc 자리).
+  - 보스: `RockGiant`(프리미티브, 히트박스 20개). `BossStompPattern`(발 들기 → 빛 전조 → 내려찍기 → 늦은 입력 허용 후 판정), `BossVisual`(무릎 꿇기·일어나기·쓰러짐, DOTween). 수치는 `Data/BossData_RockGiant`.
+  - 플레이어: `PlayerParry`(누른 시각만 기록) · `PlayerCombatant`(발 구르기 판정, 정적 목록 `All`) · `PlayerHealth`(다운·부활) · `PlayerRagdoll`(`Prefabs/PlayerRagdoll` 생성, `RagdollCamera` 우선순위 20).
+  - 판: `Match`(`MatchManager` 승리·패배·재시작, 클로즈업 카메라 우선순위 30, 처치 슬로우, `MMTimeManager`). `UI`(`HudView`, `ResultView`, 결과 화면 루트는 꺼진 채 저장). 강화 재질은 `SpoonProgress`(정적, 실행 중만 유지).
+  - 문구 키: `ui.hud.*`, `ui.result.*`, `combat.parry.success`, `combat.boss.groggy`, `combat.player.down`, `spoon.<재질>.name`, `boss.rockgiant.name|title`.
+  - 레이어: 6 Player, 7 Ragdoll(서로 충돌 안 함).
+- 아직 없는 것: asmdef(지금은 Assembly-CSharp), 사운드, 멀티플레이 패키지(NGO는 2주차에 설치).
 
 ### 미결정 (사용자 확인 필요)
 
@@ -58,13 +66,15 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 
 ### 다음 할 일
 
-1. 1주차: 이동 손맛 확인(사용자가 Play 모드에서 직접). 수치는 `PlayerData` 에셋에서 조정.
-2. 1주차: 좌클릭 연타 레이캐스트 타격(초당 상한), DamageNumbersPro "1", Feel 타격 피드백.
-3. 1주차: 임시 바위 거인(프리미티브 조합), 체력, "남은 숟가락질" UI.
-4. 1주차: 발 구르기(빛 전조), 우클릭 패링 판정, 실패 시 래그돌로 날아가기.
-5. 2주차: NGO 설치, 2인 온라인, 전원 패링 그로기.
+1. 1주차: 사용자가 Play 모드에서 전투 루프 손맛 확인(실제 클릭 입력·한글 표시·HUD 배치는 미검증). `Docs/작업메모_2026-12-10.md`의 "물어볼 것" 답 반영.
+2. 1주차: 타격·패링 사운드, 빛 전조 가독성, 넉백 거리 조정.
+3. 2주차: NGO 설치, 2인 온라인(전원 패링 그로기는 로컬 로직 완성, 판정을 호스트로 옮기기).
 
 ## 함정
 
 - 프로젝트를 옮기는 과정에서 `Packages/manifest.json`이 바뀌어 템플릿 패키지(URP, uGUI 등)가 빠진 적이 있다(2026-12-09). 설정 파일은 남아 있는데 패키지만 없어서 UI·TMP 관련 컴파일 에러가 났다. 프로젝트를 옮기거나 복사할 때 `Packages/` 폴더를 함께 옮긴다.
+- Feel의 Cinemachine 피드백(`MMF_CinemachineImpulse`)은 스크립팅 심볼 `MM_CINEMACHINE3`가 있어야 컴파일된다(설정해 둠). 시간 관련 피드백(FreezeFrame, TimescaleModifier)은 씬에 `MMTimeManager`가 없으면 에러 없이 무시된다.
+- Smart String(`{0}`)을 쓰는 Localize String Event가 인자 없이 켜지면 서식 에러가 난다. 인자를 넣은 뒤 켜지도록, 나중에 켜질 UI는 꺼진 채 저장한다.
+- 테스트 팁(Unity MCP): 에디터에 포커스가 없으면 Play 모드 시간이 멈추고 Input System 이벤트 주입도 안 먹는다. `EditorApplication.isPaused = true; Time.captureFramerate = 60;` 후 `EditorApplication.Step()`을 반복해 프레임을 넘기고, 입력 대신 `SendMessage("Swing")`, `SendMessage("Press")`로 동작을 부른다. MCP 스크립트에서는 리플렉션(`BindingFlags`)과 UniTask 반환 메서드를 쓸 수 없다.
+- `KoreanFontFallback`은 맑은 고딕을 런타임에 대체 폰트로 붙이는 임시 장치다. 출시 전 OFL 폰트(Noto Sans KR 등) TMP 에셋으로 교체한다.
 - 서드파티 코드를 `_Enzeun` 자체 asmdef에서 쓸 때는 참조를 직접 추가한다. 특히 `ToUniTask()`는 `UniTask`, `UniTask.DOTween`, `DOTween` 참조가 모두 필요하다(DOTween에는 지금 asmdef가 없다).
