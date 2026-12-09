@@ -14,7 +14,51 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
   m_TableCollectionName: UI
   m_TableCollectionNameGuidString: 980f3e717d13cf74f8898d9d839e5a30
-  m_Entries: []
+  m_Entries:
+  - m_Id: 10033834934272
+    m_Key: ui.hud.remaininghits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033910431744
+    m_Key: ui.hud.teamhits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033914626048
+    m_Key: ui.hud.myhits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033914626049
+    m_Key: ui.result.victory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033914626050
+    m_Key: ui.result.defeat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033914626051
+    m_Key: ui.result.teamhits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033914626052
+    m_Key: ui.result.teamhits.defeat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033914626053
+    m_Key: ui.result.myhits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033914626054
+    m_Key: ui.result.time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033914626055
+    m_Key: ui.result.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033914626056
+    m_Key: ui.result.upgrade
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

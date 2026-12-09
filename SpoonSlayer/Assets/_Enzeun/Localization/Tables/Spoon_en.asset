@@ -17,7 +17,27 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 0d34a141e3f45694cbb74d9e612100fe, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 10031901360128
+    m_Localized: Dirt Spoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10031947497472
+    m_Localized: Bronze Spoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10031947497473
+    m_Localized: Iron Spoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10031947497474
+    m_Localized: Silver Spoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10031947497475
+    m_Localized: Golden Spoon
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1,0 +1,183 @@
+using System;
+using System.Collections.Generic;
+using Enzeun.SO;
+using MoreMountains.Feedbacks;
+using Sirenix.OdinInspector;
+using UnityEngine;
+
+namespace Enzeun.Runtime
+{
+    /// <summary>
+    /// 보스 공격을 받는 플레이어 창구. 보스는 이 목록(<see cref="All"/>)만 보고 플레이어를 찾는다.
+    /// 패링 판정과 날아가기는 플레이어 자신이 처리한다(내 화면에서 즉시). 보스는 결과만 받는다.
+    /// 2주차에는 보스가 "충돌 시각"을 RPC로 보내고, 각 클라이언트가 여기서 판정한 결과를 돌려보낸다.
+    /// </summary>
+    public class PlayerCombatant : MonoBehaviour
+    {
+        #region Registry
+
+        private static readonly List<PlayerCombatant> Registered = new List<PlayerCombatant>();
+
+        /// <summary>지금 켜져 있는 모든 플레이어.</summary>
+        public static IReadOnlyList<PlayerCombatant> All => Registered;
+
+        private void OnEnable()
+        {
+            if (!Registered.Contains(this))
+            {
+                Registered.Add(this);
+            }
+        }
+
+        private void OnDisable()
+        {
+            Registered.Remove(this);
+        }
+
+        /// <summary>
+        /// 도메인 리로드를 끈 Play 모드에서 이전 판의 플레이어가 남지 않게 비운다.
+        /// </summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetRegistry()
+        {
+            Registered.Clear();
+        }
+
+        #endregion
+
+        #region Stomp
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("전투 수치")]
+        private CombatData _combatData;
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("플레이어 수치")]
+        private PlayerData _playerData;
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("체력")]
+        private PlayerHealth _health;
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("패링")]
+        private PlayerParry _parry;
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("래그돌")]
+        private PlayerRagdoll _ragdoll;
+
+        [BoxGroup("참조"), SerializeField, LabelText("패링 성공 피드백 (Feel)")]
+        private MMF_Player _parryFeedbacks;
+
+        /// <summary>패링 성공 횟수가 바뀔 때만 발생한다(이전, 다음). HUD 문구용.</summary>
+        public event Action<int, int> ParrySuccessCountChanged;
+
+        /// <summary>날아간 횟수가 바뀔 때만 발생한다(이전, 다음).</summary>
+        public event Action<int, int> FlungCountChanged;
+
+        [ShowInInspector, ReadOnly, LabelText("패링 성공 횟수")]
+        public int ParrySuccessCount { get; private set; }
+
+        [ShowInInspector, ReadOnly, LabelText("날아간 횟수")]
+        public int FlungCount { get; private set; }
+
+        public PlayerHealth Health => _health;
+        public PlayerRagdoll Ragdoll => _ragdoll;
+
+        /// <summary>발 구르기 판정 대상인지. 이미 날아가는 중이거나 다운이면 빠진다.</summary>
+        public bool CanReceiveStomp => isActiveAndEnabled && !_health.IsDown && !_ragdoll.IsFlung;
+
+        /// <summary>
+        /// 발 구르기 결과를 처리하고 패링 성공 여부를 돌려준다.
+        /// 늦은 입력 허용 시간이 지난 뒤에 불러야 한다.
+        /// </summary>
+        /// <param name="impactCenter">발이 떨어진 곳.</param>
+        /// <param name="impactTime">발이 땅에 닿은 시각(Time.time).</param>
+        /// <param name="isUnderFoot">발에 깔렸는지. 깔리면 패링해도 날아간다(임시 규칙).</param>
+        public bool ResolveStomp(Vector3 impactCenter, float impactTime, bool isUnderFoot)
+        {
+            bool isParried = !isUnderFoot && _parry.IsParrySuccess(impactTime);
+            if (isParried)
+            {
+                SetParrySuccessCount(ParrySuccessCount + 1);
+                if (_parryFeedbacks != null)
+                {
+                    _parryFeedbacks.PlayFeedbacks();
+                }
+
+                return true;
+            }
+
+            _health.TakeDamage(_combatData.ParryFailDamage);
+            _ragdoll.Fling(this, CalculateKnockback(impactCenter));
+            SetFlungCount(FlungCount + 1);
+            return false;
+        }
+
+        private Vector3 CalculateKnockback(Vector3 impactCenter)
+        {
+            Vector3 away = Vector3.ProjectOnPlane(transform.position - impactCenter, Vector3.up);
+            if (away.sqrMagnitude < 0.01f)
+            {
+                away = -transform.forward;
+            }
+
+            // 바깥쪽 방향을 위로 KnockbackAngle만큼 세운다. 축 = away × up 이라 양수 각도가 위쪽이다.
+            Vector3 axis = Vector3.Cross(away.normalized, Vector3.up);
+            Vector3 direction = Quaternion.AngleAxis(_combatData.KnockbackAngle, axis) * away.normalized;
+            return direction * _combatData.KnockbackForce;
+        }
+
+        private void SetParrySuccessCount(int next)
+        {
+            int prev = ParrySuccessCount;
+            ParrySuccessCount = next;
+            ParrySuccessCountChanged?.Invoke(prev, next);
+        }
+
+        private void SetFlungCount(int next)
+        {
+            int prev = FlungCount;
+            FlungCount = next;
+            FlungCountChanged?.Invoke(prev, next);
+        }
+
+        #endregion
+
+        #region Revive
+
+        /// <summary>부활 진행(동료 타격 수)이 바뀔 때만 발생한다(이전, 다음).</summary>
+        public event Action<int, int> ReviveProgressChanged;
+
+        [ShowInInspector, ReadOnly, LabelText("부활 진행")]
+        public int ReviveProgress { get; private set; }
+
+        /// <summary>
+        /// 동료가 쓰러진 나를 숟가락으로 때렸다. 정해진 수를 채우면 일어난다.
+        /// </summary>
+        public void ReceiveReviveHit()
+        {
+            if (!_health.IsDown)
+            {
+                return;
+            }
+
+            SetReviveProgress(ReviveProgress + 1);
+            if (ReviveProgress >= _playerData.ReviveHits)
+            {
+                SetReviveProgress(0);
+                _health.Revive();
+            }
+        }
+
+        private void SetReviveProgress(int next)
+        {
+            if (ReviveProgress == next)
+            {
+                return;
+            }
+
+            int prev = ReviveProgress;
+            ReviveProgress = next;
+            ReviveProgressChanged?.Invoke(prev, next);
+        }
+
+        #endregion
+    }
+}

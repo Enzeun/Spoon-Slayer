@@ -36,12 +36,31 @@ namespace Enzeun.SO
         [BoxGroup("패링"), SerializeField, LabelText("실패 피해 (제안)"), MinValue(0)]
         private int _parryFailDamage = 10;
 
-        [BoxGroup("패링"), SerializeField, LabelText("실패 시 날아가는 힘 (임시)"), MinValue(0f)]
+        [BoxGroup("패링"), SerializeField, LabelText("빛 전조 → 충돌까지(초) (임시)"), MinValue(0.05f)]
+        [Tooltip("빛이 번쩍인 뒤 발이 땅에 닿기까지. 판정 창보다 길어야 반응할 시간이 생긴다.")]
+        private float _parryFlashLeadTime = 0.6f;
+
+        [BoxGroup("패링"), SerializeField, LabelText("충돌 뒤 늦은 입력 허용(초) (임시)"), MinValue(0f)]
+        [Tooltip("충돌 순간보다 살짝 늦게 눌러도 인정한다. 프레임·온라인 지연 보정.")]
+        private float _parryLateGrace = 0.08f;
+
+        [BoxGroup("패링"), SerializeField, LabelText("재입력 대기(초) (임시)"), MinValue(0f)]
+        [Tooltip("우클릭을 한 번 누르면 이 시간 동안 다시 눌러도 무시한다. 연타로 패링을 때우지 못하게.")]
+        private float _parryCooldown = 0.5f;
+
+        [BoxGroup("패링"), SerializeField, LabelText("실패 시 날아가는 속도(m/s) (임시)"), MinValue(0f)]
         private float _knockbackForce = 25f;
+
+        [BoxGroup("패링"), SerializeField, LabelText("날아가는 각도(도) (임시)"), Range(0f, 89f)]
+        private float _knockbackAngle = 50f;
 
         public float ParryWindow => _parryWindow;
         public int ParryFailDamage => _parryFailDamage;
+        public float ParryFlashLeadTime => _parryFlashLeadTime;
+        public float ParryLateGrace => _parryLateGrace;
+        public float ParryCooldown => _parryCooldown;
         public float KnockbackForce => _knockbackForce;
+        public float KnockbackAngle => _knockbackAngle;
 
         #endregion
 

@@ -16,8 +16,72 @@ MonoBehaviour:
     m_Code: en
   m_SharedData: {fileID: 11400000, guid: 980f3e717d13cf74f8898d9d839e5a30, type: 2}
   m_Metadata:
-    m_Items: []
-  m_TableData: []
+    m_Items:
+    - rid: 1931180241634722251
+  m_TableData:
+  - m_Id: 10033834934272
+    m_Localized: About {0:N0} spoonings left
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 10033910431744
+    m_Localized: 'Team spoonings: {0:N0}'
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 10033914626048
+    m_Localized: 'My spoonings: {0:N0}'
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 10033914626049
+    m_Localized: DEFEATED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033914626050
+    m_Localized: WIPED OUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033914626051
+    m_Localized: Took down after {0:N0} spoonings
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 10033914626052
+    m_Localized: '{0:N0} spoonings were not enough'
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 10033914626053
+    m_Localized: 'My spoonings: {0:N0}'
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 10033914626054
+    m_Localized: Time {0}:{1:00}
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 10033914626055
+    m_Localized: Retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033914626056
+    m_Localized: Upgrade spoon and retry
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 1931180241634722251
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 10033834934272
+        - id: 10033910431744
+        - id: 10033914626048
+        - id: 10033914626051
+        - id: 10033914626052
+        - id: 10033914626053
+        - id: 10033914626054

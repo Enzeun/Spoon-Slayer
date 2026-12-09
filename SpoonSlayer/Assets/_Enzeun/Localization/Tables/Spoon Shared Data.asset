@@ -14,7 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
   m_TableCollectionName: Spoon
   m_TableCollectionNameGuidString: 0d34a141e3f45694cbb74d9e612100fe
-  m_Entries: []
+  m_Entries:
+  - m_Id: 10031901360128
+    m_Key: spoon.dirt.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10031947497472
+    m_Key: spoon.bronze.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10031947497473
+    m_Key: spoon.iron.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10031947497474
+    m_Key: spoon.silver.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10031947497475
+    m_Key: spoon.gold.name
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

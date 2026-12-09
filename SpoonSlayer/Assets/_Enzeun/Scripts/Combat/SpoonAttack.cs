@@ -1,0 +1,186 @@
+using System;
+using DamageNumbersPro;
+using Enzeun.SO;
+using MoreMountains.Feedbacks;
+using Sirenix.OdinInspector;
+using UnityEngine;
+
+namespace Enzeun.Runtime
+{
+    /// <summary>
+    /// 좌클릭 연타 공격. GDD 원문 규칙:
+    /// - 클릭할 때마다 1타. 클릭 속도가 곧 화력이다.
+    /// - 초당 타수 상한(제안 10)을 넘는 클릭은 버린다. 오토클리커와 손목 보호.
+    /// - 한 대에 "1" 같은 작은 숫자가 튀어나온다.
+    /// 내 타격 연출·데미지 숫자는 로컬에서 즉시 처리하고, 보스에는 요청만 보낸다(CLAUDE.md 멀티플레이 규칙).
+    /// </summary>
+    public class SpoonAttack : MonoBehaviour
+    {
+        #region Attack
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("전투 수치")]
+        private CombatData _combatData;
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("입력")]
+        private PlayerInputReader _input;
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("숟가락")]
+        private PlayerSpoon _spoon;
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("조준 기준(카메라 받침)")]
+        private Transform _aimOrigin;
+
+        [BoxGroup("참조"), SerializeField, LabelText("맞힐 레이어")]
+        private LayerMask _hitMask = ~0;
+
+        /// <summary>휘두른 횟수(빗나감 포함)가 바뀔 때만 발생한다(이전, 다음). 손 연출용.</summary>
+        public event Action<int, int> SwingCountChanged;
+
+        /// <summary>보스를 맞힌 횟수가 바뀔 때만 발생한다(이전, 다음). 개인 기록용.</summary>
+        public event Action<int, int> HitCountChanged;
+
+        [ShowInInspector, ReadOnly, LabelText("휘두른 횟수")]
+        public int SwingCount { get; private set; }
+
+        [ShowInInspector, ReadOnly, LabelText("맞힌 횟수")]
+        public int HitCount { get; private set; }
+
+        private float _nextSwingTime;
+
+        private void OnDisable()
+        {
+            _nextSwingTime = 0f;
+        }
+
+        private void Update()
+        {
+            if (!_input.Intent.AttackPressed)
+            {
+                return;
+            }
+
+            // 상한을 넘는 클릭은 모아 두지 않고 버린다.
+            if (Time.time < _nextSwingTime)
+            {
+                return;
+            }
+
+            _nextSwingTime = Time.time + 1f / _combatData.MaxHitsPerSecond;
+            Swing();
+        }
+
+        private void Swing()
+        {
+            SetSwingCount(SwingCount + 1);
+
+            bool isHit = Physics.Raycast(
+                _aimOrigin.position,
+                _aimOrigin.forward,
+                out RaycastHit hit,
+                _combatData.HitRange,
+                _hitMask,
+                QueryTriggerInteraction.Ignore);
+
+            if (!isHit)
+            {
+                return;
+            }
+
+            if (TryReviveTeammate(hit))
+            {
+                PlayFeedbacks(_hitFeedbacks, hit.point);
+                return;
+            }
+
+            if (!hit.collider.TryGetComponent(out BossHitbox hitbox) || hitbox.Boss.IsDead)
+            {
+                PlayFeedbacks(_missFeedbacks, hit.point);
+                return;
+            }
+
+            int baseDamage = _spoon.Damage;
+            int shownDamage = hitbox.Boss.CalculateDamage(baseDamage, hitbox);
+
+            SetHitCount(HitCount + 1);
+            SpawnDamageNumber(hit.point + hit.normal * 0.15f, shownDamage);
+            PlayFeedbacks(_hitFeedbacks, hit.point);
+
+            hitbox.Boss.RequestHit(baseDamage, hitbox);
+        }
+
+        /// <summary>
+        /// 쓰러진 동료의 래그돌을 때리면 부활 타격으로 센다(GDD 제안: 부활도 숟가락질).
+        /// </summary>
+        private bool TryReviveTeammate(RaycastHit hit)
+        {
+            Rigidbody body = hit.rigidbody;
+            if (body == null)
+            {
+                return false;
+            }
+
+            RagdollBody ragdoll = body.GetComponentInParent<RagdollBody>();
+            if (ragdoll == null || ragdoll.Owner == null || ragdoll.Owner.gameObject == gameObject)
+            {
+                return false;
+            }
+
+            if (!ragdoll.Owner.Health.IsDown)
+            {
+                return false;
+            }
+
+            ragdoll.Owner.ReceiveReviveHit();
+            return true;
+        }
+
+        private void SetSwingCount(int next)
+        {
+            int prev = SwingCount;
+            SwingCount = next;
+            SwingCountChanged?.Invoke(prev, next);
+        }
+
+        private void SetHitCount(int next)
+        {
+            int prev = HitCount;
+            HitCount = next;
+            HitCountChanged?.Invoke(prev, next);
+        }
+
+        #endregion
+
+        #region Feedback
+
+        [BoxGroup("연출"), SerializeField, LabelText("데미지 숫자 프리팹")]
+        private DamageNumber _damageNumberPrefab;
+
+        [BoxGroup("연출"), SerializeField, LabelText("보스 타격 피드백 (Feel)")]
+        private MMF_Player _hitFeedbacks;
+
+        [BoxGroup("연출"), SerializeField, LabelText("보스 아닌 곳 타격 피드백 (Feel, 선택)")]
+        private MMF_Player _missFeedbacks;
+
+        private void SpawnDamageNumber(Vector3 position, int damage)
+        {
+            if (_damageNumberPrefab == null)
+            {
+                return;
+            }
+
+            _damageNumberPrefab.Spawn(position, damage);
+        }
+
+        private void PlayFeedbacks(MMF_Player feedbacks, Vector3 position)
+        {
+            if (feedbacks == null)
+            {
+                return;
+            }
+
+            feedbacks.PlayFeedbacks(position);
+        }
+
+        #endregion
+    }
+}

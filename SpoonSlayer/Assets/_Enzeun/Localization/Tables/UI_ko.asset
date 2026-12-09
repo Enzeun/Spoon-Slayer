@@ -16,8 +16,72 @@ MonoBehaviour:
     m_Code: ko
   m_SharedData: {fileID: 11400000, guid: 980f3e717d13cf74f8898d9d839e5a30, type: 2}
   m_Metadata:
-    m_Items: []
-  m_TableData: []
+    m_Items:
+    - rid: 1931180241634722252
+  m_TableData:
+  - m_Id: 10033834934272
+    m_Localized: "\uB0A8\uC740 \uC21F\uAC00\uB77D\uC9C8 \uC57D {0:N0}\uD68C"
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722252
+  - m_Id: 10033910431744
+    m_Localized: "\uD300 \uC21F\uAC00\uB77D\uC9C8 {0:N0}\uD68C"
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722252
+  - m_Id: 10033914626048
+    m_Localized: "\uB0B4 \uC21F\uAC00\uB77D\uC9C8 {0:N0}\uD68C"
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722252
+  - m_Id: 10033914626049
+    m_Localized: "\uC4F0\uB7EC\uB728\uB838\uB2E4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033914626050
+    m_Localized: "\uC804\uBA78\uD588\uB2E4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033914626051
+    m_Localized: "\uC21F\uAC00\uB77D\uC9C8 {0:N0}\uD68C \uB05D\uC5D0 \uC4F0\uB7EC\uB728\uB838\uB2E4"
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722252
+  - m_Id: 10033914626052
+    m_Localized: "\uC21F\uAC00\uB77D\uC9C8 {0:N0}\uD68C\uB85C\uB294 \uBD80\uC871\uD588\uB2E4"
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722252
+  - m_Id: 10033914626053
+    m_Localized: "\uB0B4 \uC21F\uAC00\uB77D\uC9C8 {0:N0}\uD68C"
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722252
+  - m_Id: 10033914626054
+    m_Localized: "\uAC78\uB9B0 \uC2DC\uAC04 {0}:{1:00}"
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722252
+  - m_Id: 10033914626055
+    m_Localized: "\uB2E4\uC2DC \uD558\uAE30"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10033914626056
+    m_Localized: "\uC21F\uAC00\uB77D \uAC15\uD654\uD558\uACE0 \uB2E4\uC2DC \uD558\uAE30"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 1931180241634722252
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 10033834934272
+        - id: 10033910431744
+        - id: 10033914626048
+        - id: 10033914626051
+        - id: 10033914626052
+        - id: 10033914626053
+        - id: 10033914626054

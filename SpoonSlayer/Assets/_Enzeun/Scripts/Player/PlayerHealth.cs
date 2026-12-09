@@ -1,0 +1,108 @@
+using System;
+using Enzeun.SO;
+using Sirenix.OdinInspector;
+using UnityEngine;
+
+namespace Enzeun.Runtime
+{
+    /// <summary>
+    /// 플레이어 체력과 다운. GDD 원문 규칙(제안):
+    /// - 체력이 0이 되면 쓰러진다. 동료가 쓰러진 사람을 숟가락으로 몇 번 때리면 일어난다.
+    /// - 전원이 다운되면 실패.
+    /// </summary>
+    public class PlayerHealth : MonoBehaviour
+    {
+        #region Health
+
+        [SerializeField, Required, LabelText("플레이어 수치")]
+        private PlayerData _data;
+
+        /// <summary>체력이 바뀔 때만 발생한다(이전, 다음).</summary>
+        public event Action<int, int> HpChanged;
+
+        /// <summary>다운 상태가 바뀔 때만 발생한다(이전, 다음).</summary>
+        public event Action<bool, bool> DownChanged;
+
+        [ShowInInspector, ReadOnly, LabelText("현재 체력")]
+        public int Hp { get; private set; }
+
+        [ShowInInspector, ReadOnly, LabelText("다운")]
+        public bool IsDown { get; private set; }
+
+        public int MaxHp => _data.MaxHp;
+
+        private void Awake()
+        {
+            Hp = _data.MaxHp;
+            IsDown = false;
+        }
+
+        public void TakeDamage(int damage)
+        {
+            if (IsDown || damage <= 0)
+            {
+                return;
+            }
+
+            SetHp(Hp - damage);
+            if (Hp <= 0)
+            {
+                SetDown(true);
+            }
+        }
+
+        /// <summary>
+        /// 다운에서 일으킨다. 다운이 아니면 아무것도 하지 않는다.
+        /// </summary>
+        public void Revive()
+        {
+            if (!IsDown)
+            {
+                return;
+            }
+
+            SetHp(Mathf.Max(1, Mathf.RoundToInt(_data.MaxHp * _data.ReviveHpRatio)));
+            SetDown(false);
+        }
+
+        private void SetHp(int hp)
+        {
+            int next = Mathf.Clamp(hp, 0, _data.MaxHp);
+            if (Hp == next)
+            {
+                return;
+            }
+
+            int prev = Hp;
+            Hp = next;
+            HpChanged?.Invoke(prev, next);
+        }
+
+        private void SetDown(bool isDown)
+        {
+            if (IsDown == isDown)
+            {
+                return;
+            }
+
+            bool prev = IsDown;
+            IsDown = isDown;
+            DownChanged?.Invoke(prev, isDown);
+        }
+
+        #endregion
+
+        #region DebugTest
+
+        [Button("30 피해 (테스트)"), BoxGroup("테스트")]
+        private void DebugDamage()
+        {
+            if (Application.isPlaying)
+            {
+                TakeDamage(30);
+            }
+        }
+
+        #endregion
+    }
+}

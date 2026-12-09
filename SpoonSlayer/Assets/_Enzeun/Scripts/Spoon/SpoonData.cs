@@ -30,13 +30,18 @@ namespace Enzeun.SO
         [SerializeField, LabelText("1타 데미지"), MinValue(1)]
         private int _damage;
 
+        [SerializeField, LabelText("임시 색")]
+        private Color _color;
+
         public SpoonMaterial Material => _material;
         public int Damage => _damage;
+        public Color Color => _color;
 
-        public SpoonTier(SpoonMaterial material, int damage)
+        public SpoonTier(SpoonMaterial material, int damage, Color color)
         {
             _material = material;
             _damage = damage;
+            _color = color;
         }
     }
 
@@ -51,11 +56,11 @@ namespace Enzeun.SO
         [SerializeField, LabelText("재질별 수치 (제안)"), ListDrawerSettings(ShowFoldout = false)]
         private List<SpoonTier> _tiers = new List<SpoonTier>
         {
-            new SpoonTier(SpoonMaterial.Dirt, 1),
-            new SpoonTier(SpoonMaterial.Bronze, 2),
-            new SpoonTier(SpoonMaterial.Iron, 4),
-            new SpoonTier(SpoonMaterial.Silver, 8),
-            new SpoonTier(SpoonMaterial.Gold, 16),
+            new SpoonTier(SpoonMaterial.Dirt, 1, new Color(0.45f, 0.32f, 0.2f)),
+            new SpoonTier(SpoonMaterial.Bronze, 2, new Color(0.8f, 0.5f, 0.25f)),
+            new SpoonTier(SpoonMaterial.Iron, 4, new Color(0.25f, 0.25f, 0.28f)),
+            new SpoonTier(SpoonMaterial.Silver, 8, new Color(0.85f, 0.87f, 0.9f)),
+            new SpoonTier(SpoonMaterial.Gold, 16, new Color(1f, 0.82f, 0.2f)),
         };
 
         public IReadOnlyList<SpoonTier> Tiers => _tiers;
@@ -65,16 +70,57 @@ namespace Enzeun.SO
         /// </summary>
         public int GetDamage(SpoonMaterial material)
         {
-            for (int i = 0; i < _tiers.Count; i++)
+            if (TryGetTier(material, out SpoonTier tier))
             {
-                if (_tiers[i].Material == material)
-                {
-                    return _tiers[i].Damage;
-                }
+                return tier.Damage;
             }
 
             Debug.LogWarning($"[SpoonData] : {material} 재질의 수치가 없어 데미지 1을 사용합니다.");
             return 1;
+        }
+
+        /// <summary>
+        /// 재질의 임시 색. 목록에 없으면 흰색.
+        /// </summary>
+        public Color GetColor(SpoonMaterial material)
+        {
+            if (TryGetTier(material, out SpoonTier tier))
+            {
+                return tier.Color;
+            }
+
+            return Color.white;
+        }
+
+        /// <summary>
+        /// 다음 재질. 금수저이거나 목록에 없으면 None.
+        /// </summary>
+        public SpoonMaterial GetNextMaterial(SpoonMaterial material)
+        {
+            for (int i = 0; i < _tiers.Count - 1; i++)
+            {
+                if (_tiers[i].Material == material)
+                {
+                    return _tiers[i + 1].Material;
+                }
+            }
+
+            return SpoonMaterial.None;
+        }
+
+        private bool TryGetTier(SpoonMaterial material, out SpoonTier tier)
+        {
+            for (int i = 0; i < _tiers.Count; i++)
+            {
+                if (_tiers[i].Material == material)
+                {
+                    tier = _tiers[i];
+                    return true;
+                }
+            }
+
+            tier = default;
+            return false;
         }
     }
 }

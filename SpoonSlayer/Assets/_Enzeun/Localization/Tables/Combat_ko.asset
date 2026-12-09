@@ -17,7 +17,19 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 7813f9b4b837b0c4899d15fd12fb33d5, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 10032362733568
+    m_Localized: "\uD328\uB9C1!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10032408870912
+    m_Localized: "\uBB34\uB98E\uC744 \uAFC7\uC5C8\uB2E4! \uBA38\uB9AC\uB97C \uB54C\uB824\uB77C!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10032408870913
+    m_Localized: "\uC4F0\uB7EC\uC84C\uB2E4"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

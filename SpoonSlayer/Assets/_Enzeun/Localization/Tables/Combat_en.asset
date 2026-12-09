@@ -17,7 +17,19 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 7813f9b4b837b0c4899d15fd12fb33d5, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 10032362733568
+    m_Localized: PARRY!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10032408870912
+    m_Localized: IT KNEELS! HIT THE HEAD!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10032408870913
+    m_Localized: DOWN
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

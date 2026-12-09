@@ -16,7 +16,36 @@ namespace Enzeun.SO
         [BoxGroup("체력"), SerializeField, LabelText("최대 체력"), MinValue(1)]
         private int _maxHp = 100;
 
+        [BoxGroup("체력"), SerializeField, LabelText("부활에 필요한 동료 타격 수"), MinValue(1)]
+        private int _reviveHits = 10;
+
+        [BoxGroup("체력"), SerializeField, LabelText("부활 시 체력 비율 (임시)"), Range(0.01f, 1f)]
+        private float _reviveHpRatio = 0.5f;
+
         public int MaxHp => _maxHp;
+        public int ReviveHits => _reviveHits;
+        public float ReviveHpRatio => _reviveHpRatio;
+
+        #endregion
+
+        #region Ragdoll
+
+        [BoxGroup("래그돌 (임시)"), SerializeField, LabelText("최소 날아가는 시간(초)"), MinValue(0f)]
+        private float _ragdollMinDuration = 1.5f;
+
+        [BoxGroup("래그돌 (임시)"), SerializeField, LabelText("최대 날아가는 시간(초)"), MinValue(0f)]
+        private float _ragdollMaxDuration = 5f;
+
+        [BoxGroup("래그돌 (임시)"), SerializeField, LabelText("멈췄다고 볼 속도(m/s)"), MinValue(0f)]
+        private float _ragdollSettleSpeed = 1f;
+
+        [BoxGroup("래그돌 (임시)"), SerializeField, LabelText("이보다 낮으면 시작 위치로(m)")]
+        private float _killHeight = -30f;
+
+        public float RagdollMinDuration => _ragdollMinDuration;
+        public float RagdollMaxDuration => _ragdollMaxDuration;
+        public float RagdollSettleSpeed => _ragdollSettleSpeed;
+        public float KillHeight => _killHeight;
 
         #endregion
 

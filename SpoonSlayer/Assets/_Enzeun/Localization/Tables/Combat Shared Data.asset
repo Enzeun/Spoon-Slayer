@@ -14,7 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
   m_TableCollectionName: Combat
   m_TableCollectionNameGuidString: 7813f9b4b837b0c4899d15fd12fb33d5
-  m_Entries: []
+  m_Entries:
+  - m_Id: 10032362733568
+    m_Key: combat.parry.success
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10032408870912
+    m_Key: combat.boss.groggy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10032408870913
+    m_Key: combat.player.down
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

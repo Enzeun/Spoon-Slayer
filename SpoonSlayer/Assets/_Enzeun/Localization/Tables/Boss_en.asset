@@ -17,7 +17,15 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 57250997391cba84d9d4d8d1f4c584b7, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 10031477735424
+    m_Localized: The Stone Colossus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10031519678464
+    m_Localized: Bearer of Mountains
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

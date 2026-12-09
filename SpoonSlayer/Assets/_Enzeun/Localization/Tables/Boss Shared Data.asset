@@ -14,7 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
   m_TableCollectionName: Boss
   m_TableCollectionNameGuidString: 57250997391cba84d9d4d8d1f4c584b7
-  m_Entries: []
+  m_Entries:
+  - m_Id: 10031477735424
+    m_Key: boss.rockgiant.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10031519678464
+    m_Key: boss.rockgiant.title
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
