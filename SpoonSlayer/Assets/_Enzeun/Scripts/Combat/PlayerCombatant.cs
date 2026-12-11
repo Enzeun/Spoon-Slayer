@@ -119,6 +119,9 @@ namespace Enzeun.Runtime
         [BoxGroup("참조"), SerializeField, LabelText("패링 성공 피드백 (Feel)")]
         private MMF_Player _parryFeedbacks;
 
+        [BoxGroup("참조"), SerializeField, LabelText("성급한 패링 실패 피드백 (Feel, 나만)")]
+        private MMF_Player _parryEarlyFeedbacks;
+
         /// <summary>패링 성공 횟수가 바뀔 때만 발생한다(이전, 다음). HUD 문구용.</summary>
         public event Action<int, int> ParrySuccessCountChanged;
 
@@ -160,6 +163,12 @@ namespace Enzeun.Runtime
                 }
 
                 return true;
+            }
+
+            // 너무 일찍 눌러서 실패했으면 그걸 알 수 있게 따로 알린다(패링 박자 익히기용).
+            if (isParryable && !isUnderFoot && _parry.LastResultWasEarly && _parryEarlyFeedbacks != null)
+            {
+                _parryEarlyFeedbacks.PlayFeedbacks();
             }
 
             _health.TakeDamage(_combatData.ParryFailDamage);

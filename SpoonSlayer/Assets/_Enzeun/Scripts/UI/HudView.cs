@@ -1,4 +1,5 @@
 using DG.Tweening;
+using MoreMountains.Feedbacks;
 using Sirenix.OdinInspector;
 using TMPro;
 using UnityEngine;
@@ -316,6 +317,9 @@ namespace Enzeun.Runtime
         [BoxGroup("실패 범인 (제안)"), SerializeField, LabelText("보이는 시간(초)"), MinValue(0f)]
         private float _blameHold = 1.6f;
 
+        [BoxGroup("실패 범인 (제안)"), SerializeField, LabelText("뜰 때 피드백 (Feel)")]
+        private MMF_Player _blameFeedbacks;
+
         private Sequence _blameTween;
 
         private void OnParryBlamed(ulong[] failedClientIds)
@@ -331,6 +335,11 @@ namespace Enzeun.Runtime
             _blame.StringReference.Arguments = new object[] { string.Join(", ", names) };
             _blame.gameObject.SetActive(true);
             _blame.RefreshString();
+
+            if (_blameFeedbacks != null)
+            {
+                _blameFeedbacks.PlayFeedbacks();
+            }
 
             if (_blameTween != null && _blameTween.IsActive())
             {

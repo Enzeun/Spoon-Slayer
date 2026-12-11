@@ -68,7 +68,8 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
   - UI: `HudView`·`ResultView`는 `PlayerCombatant.Local`/`LocalChanged`로 내 플레이어에 연결. 결과 화면은 클라이언트에게 "호스트를 기다리는 중". `InviteHintView`는 Steam 로비에 있을 때 "F1: 친구 초대".
   - 네트워크 프리팹 목록은 NGO가 자동으로 만든 `Assets/DefaultNetworkPrefabs.asset`을 쓴다(NGO 관리 파일이라 `_Enzeun`으로 옮기지 않음).
 - 빌드: `D:\Git\Spoon-Slayer\Builds\SpoonSlayer_Proto\`(+ 같은 폴더 zip). `Builds/`는 git에서 빠진다.
-- 아직 없는 것: asmdef(지금은 Assembly-CSharp), 사운드, 로비 화면(GDD상 프로토타입 범위 밖).
+- 사운드 구조(2026-12-11): Feel `MMF_Player`마다 `MMF_MMSoundManagerSound` 슬롯을 붙여 두었다(클립은 비어 있음, 비어 있으면 소리 없이 넘어감). 클립만 인스펙터에서 넣으면 된다. 소리 창구는 Bootstrap의 `SoundManager`(MMSoundManager, 씬 전환에도 유지), 설정·믹서는 Feel 것을 복제한 `Audio/SpoonSlayerSoundSettings`·`SpoonSlayerAudioMixer`(Master·Music·Sfx·UI). 슬롯 목록은 `Docs/작업메모_2026-12-11.md` 12절.
+- 아직 없는 것: asmdef(지금은 Assembly-CSharp), 사운드 클립, 로비 화면(GDD상 프로토타입 범위 밖).
 
 ### 미결정 (사용자 확인 필요)
 
@@ -77,7 +78,7 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 ### 다음 할 일
 
 1. 친구와 Steam(480) 테스트. 방법·확인 목록은 `Docs/작업메모_2026-12-11.md`. 결과에 따라 동기화 문제 수정.
-2. 타격·패링 사운드, 빛 전조 가독성.
+2. 사운드 클립 넣기(슬롯은 준비됨, 12절 목록), 빛 전조 가독성.
 3. 친구 플레이로 GDD "프로토타입" 판단 기준 확인 → Steam 페이지 여부 결정.
 
 ## 함정

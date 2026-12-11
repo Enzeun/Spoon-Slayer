@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using Enzeun.SO;
+using MoreMountains.Feedbacks;
 using Sirenix.OdinInspector;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -45,6 +46,12 @@ namespace Enzeun.Runtime
 
         [BoxGroup("참조"), SerializeField, LabelText("땅 찾기 레이어")]
         private LayerMask _groundMask = 1;
+
+        [BoxGroup("피드백 (Feel)"), SerializeField, LabelText("날아갈 때 (비명 등, 모두에게)")]
+        private MMF_Player _flingFeedbacks;
+
+        [BoxGroup("피드백 (Feel)"), SerializeField, LabelText("부활 타격으로 튈 때 (모두에게)")]
+        private MMF_Player _reviveBounceFeedbacks;
 
         [BoxGroup("카메라 (임시)"), SerializeField, LabelText("래그돌 뒤 거리(m)"), MinValue(0f)]
         private float _cameraBackDistance = 7f;
@@ -117,6 +124,7 @@ namespace Enzeun.Runtime
             LastFlingVelocity = velocity;
             CurrentBody = Instantiate(_ragdollPrefab, transform.position + Vector3.up * 0.9f, transform.rotation);
             CurrentBody.Launch(owner, velocity);
+            PlayFeedbacks(_flingFeedbacks, CurrentBody.Pelvis.position);
 
             SetControlEnabled(false);
             AimRagdollCamera(velocity);
@@ -141,6 +149,7 @@ namespace Enzeun.Runtime
             LastFlingVelocity = velocity;
             CurrentBody = Instantiate(_ragdollPrefab, start + Vector3.up * 0.9f, transform.rotation);
             CurrentBody.Launch(owner, velocity);
+            PlayFeedbacks(_flingFeedbacks, CurrentBody.Pelvis.position);
             SetFlung(true);
         }
 
@@ -190,6 +199,15 @@ namespace Enzeun.Runtime
 
             Vector3 push = Vector3.ProjectOnPlane(hitDirection, Vector3.up).normalized * _data.ReviveBouncePushSpeed;
             CurrentBody.Bounce(push, _data.ReviveBounceUpSpeed, _data.ReviveBounceSpin);
+            PlayFeedbacks(_reviveBounceFeedbacks, CurrentBody.Pelvis.position);
+        }
+
+        private static void PlayFeedbacks(MMF_Player feedbacks, Vector3 position)
+        {
+            if (feedbacks != null)
+            {
+                feedbacks.PlayFeedbacks(position);
+            }
         }
 
         private async UniTaskVoid RecoverAsync(CancellationToken ct)
