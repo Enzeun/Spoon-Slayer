@@ -69,10 +69,10 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
   - 네트워크 프리팹 목록은 NGO가 자동으로 만든 `Assets/DefaultNetworkPrefabs.asset`을 쓴다(NGO 관리 파일이라 `_Enzeun`으로 옮기지 않음).
 - 빌드: `D:\Git\Spoon-Slayer\Builds\SpoonSlayer_Proto\`(+ 같은 폴더 zip). `Builds/`는 git에서 빠진다.
 - 사운드 구조(2026-12-11): Feel `MMF_Player`마다 `MMF_MMSoundManagerSound` 슬롯을 붙여 두었다(클립은 비어 있음, 비어 있으면 소리 없이 넘어감). 클립만 인스펙터에서 넣으면 된다. 소리 창구는 Bootstrap의 `SoundManager`(MMSoundManager, 씬 전환에도 유지), 설정·믹서는 Feel 것을 복제한 `Audio/SpoonSlayerSoundSettings`·`SpoonSlayerAudioMixer`(Master·Music·Sfx·UI). 슬롯 목록은 `Docs/작업메모_2026-12-11.md` 12절.
-- 사운드 클립(2026-12-11): Asset Store 팩에서 고른 wav만 `Assets/Imports/Audio/`에 넣어 13개 슬롯에 연결(전투 음악은 비어 있음). `Imports`는 git 제외라 다른 PC에서는 비어 보인다. 목록은 작업메모 13절.
+- 사운드 클립(2026-12-11): Asset Store 팩에서 고른 wav만 `Assets/Imports/Audio/`에 넣어 13개 슬롯과 전투 음악(`Music/`)에 연결. 남의 숟가락 소리는 `PlayerNetwork.HitSoundRpc`(Unreliable) → `Feedbacks/RemoteHitFeedbacks`(3D 1.5~25m). 작업메모 16절. `Imports`는 git 제외라 다른 PC에서는 비어 보인다. 목록은 작업메모 13절.
 - 결과 화면 "오늘의 범인"(2026-12-11): `PlayerNetwork` 개인 기록(타격·날아감·범인 횟수 NetworkVariable) → `ResultView` 1등 표시. 키 `ui.result.awards.title`, `ui.result.award.*`. 작업메모 14절.
 - 친구 테스트 안내·관찰 시트: `Docs/친구테스트_안내.md`.
-- 아직 없는 것: asmdef(지금은 Assembly-CSharp), 전투 음악, 로비 화면(GDD상 프로토타입 범위 밖).
+- 아직 없는 것: asmdef(지금은 Assembly-CSharp), 로비 화면(GDD상 프로토타입 범위 밖).
 
 ### 미결정 (사용자 확인 필요)
 
@@ -82,7 +82,7 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 
 1. PC 앞에서 같은 PC 2창으로 화면 확인(범인 이름·결과 화면 배치·소리 크기, 작업메모 15절 미확인 목록).
 2. 친구와 Steam(480) 테스트. `Docs/친구테스트_안내.md`대로 녹화·기록. 결과에 따라 동기화 문제 수정.
-3. 소리 들어 보고 교체, 전투 음악, 빛 전조 가독성.
+3. 소리·음악 들어 보고 교체(음악 후보 2곡 더 있음), 빛 전조 가독성.
 4. 친구 플레이로 GDD "프로토타입" 판단 기준 확인 → Steam 페이지 여부 결정.
 
 ## 함정

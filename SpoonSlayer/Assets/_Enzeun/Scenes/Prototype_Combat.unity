@@ -2171,7 +2171,7 @@ MonoBehaviour:
         Owner: {fileID: 376378324}
         DebugActive: 0
         Source: 0
-        Sfx: {fileID: 0}
+        Sfx: {fileID: 8300000, guid: 8e174970294b267409eff32054b550cf, type: 3}
         AudioResourceToPlay: {fileID: 0}
         RandomSfx: []
         SequentialOrder: 0
@@ -2179,8 +2179,8 @@ MonoBehaviour:
         SequentialOrderHoldCooldownDuration: 2
         RandomUnique: 0
         SoundDataSO: {fileID: 0}
-        MinVolume: 1
-        MaxVolume: 1
+        MinVolume: 0.35
+        MaxVolume: 0.35
         MinPitch: 1
         MaxPitch: 1
         MmSoundManagerTrack: 1

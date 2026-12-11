@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MoreMountains.Feedbacks;
 using Sirenix.OdinInspector;
 using Unity.Collections;
 using Unity.Netcode;
@@ -220,6 +221,38 @@ namespace Enzeun.Runtime
         private void OnLocalFlungCountChanged(int prev, int next)
         {
             _flungCount.Value = next;
+        }
+
+        #endregion
+
+        #region RemoteHit
+
+        [BoxGroup("남의 타격 소리"), SerializeField, LabelText("타격 소리 피드백 (Feel, 3D)")]
+        private MMF_Player _remoteHitFeedbacks;
+
+        /// <summary>
+        /// 내가 보스를 맞혔다. 다른 사람 화면에서 맞은 자리에 3D 타격 소리를 낸다.
+        /// 소리만이라 잃어도 되므로 Unreliable로 보낸다(최대 초당 타수 상한만큼).
+        /// </summary>
+        public void SendHitSound(Vector3 hitPoint)
+        {
+            if (!IsSpawned || !IsOwner)
+            {
+                return;
+            }
+
+            HitSoundRpc(hitPoint);
+        }
+
+        [Rpc(SendTo.NotMe, Delivery = RpcDelivery.Unreliable)]
+        private void HitSoundRpc(Vector3 hitPoint)
+        {
+            if (_remoteHitFeedbacks == null)
+            {
+                return;
+            }
+
+            _remoteHitFeedbacks.PlayFeedbacks(hitPoint);
         }
 
         #endregion

@@ -30,6 +30,9 @@ namespace Enzeun.Runtime
         [BoxGroup("참조"), SerializeField, Required, LabelText("조준 기준(카메라 받침)")]
         private Transform _aimOrigin;
 
+        [BoxGroup("참조"), SerializeField, LabelText("네트워크 (남에게 타격 소리 알림)")]
+        private PlayerNetwork _network;
+
         [BoxGroup("참조"), SerializeField, LabelText("맞힐 레이어")]
         private LayerMask _hitMask = ~0;
 
@@ -104,6 +107,10 @@ namespace Enzeun.Runtime
             SetHitCount(HitCount + 1);
             SpawnDamageNumber(hit.point + hit.normal * 0.15f, shownDamage);
             PlayFeedbacks(_hitFeedbacks, hit.point);
+            if (_network != null)
+            {
+                _network.SendHitSound(hit.point);
+            }
 
             hitbox.Boss.RequestHit(baseDamage, hitbox);
         }
