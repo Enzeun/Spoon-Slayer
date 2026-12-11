@@ -861,7 +861,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MoreMountains.Tools::MoreMountains.Tools.MMSoundManager
   AutomaticallyUnparentOnAwake: 1
   settingsSo: {fileID: 11400000, guid: 14961d2add20b89469bd3aae61ac7250, type: 2}
-  AudioSourcePoolSize: 10
+  AudioSourcePoolSize: 32
   PoolCanExpand: 1
 --- !u!4 &1135505117
 Transform:

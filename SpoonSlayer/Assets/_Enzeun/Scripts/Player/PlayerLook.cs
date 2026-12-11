@@ -27,7 +27,7 @@ namespace Enzeun.Runtime
 
         private void Update()
         {
-            Vector2 look = _input.Intent.Look * _data.LookSensitivity;
+            Vector2 look = _input.Intent.Look * (_data.LookSensitivity * GameSettings.MouseSensitivity);
 
             transform.Rotate(0f, look.x, 0f, Space.Self);
 

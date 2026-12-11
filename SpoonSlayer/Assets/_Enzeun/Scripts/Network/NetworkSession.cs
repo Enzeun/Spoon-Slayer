@@ -17,6 +17,13 @@ namespace Enzeun.Runtime
     /// <summary>
     /// 접속 상태. 0번은 런타임 상태 규칙에 따라 Normal(접속 안 함).
     /// </summary>
+    /// <summary>첫 화면으로 돌아온 이유. 첫 화면이 안내 문구를 고른다.</summary>
+    public enum SessionExitReason
+    {
+        Normal = 0,
+        Disconnected = 1,
+    }
+
     public enum SessionState
     {
         Normal = 0,
@@ -382,6 +389,28 @@ namespace Enzeun.Runtime
 
         #region Disconnect
 
+        /// <summary>
+        /// 마지막으로 첫 화면에 돌아온 이유. 세션 오브젝트는 돌아올 때 지워지므로 정적 값으로 넘긴다.
+        /// 첫 화면이 <see cref="ConsumeExitReason"/>로 한 번 읽고 지운다.
+        /// </summary>
+        public static SessionExitReason LastExitReason { get; private set; }
+
+        private bool _isLeaving;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            LastExitReason = SessionExitReason.Normal;
+        }
+
+        /// <summary>돌아온 이유를 읽고 Normal로 되돌린다.</summary>
+        public static SessionExitReason ConsumeExitReason()
+        {
+            SessionExitReason reason = LastExitReason;
+            LastExitReason = SessionExitReason.Normal;
+            return reason;
+        }
+
         private void OnClientDisconnect(ulong clientId)
         {
             // 호스트는 다른 사람이 나가도 계속한다. 내가 끊긴 경우(호스트가 나감 포함)만 첫 화면으로 간다.
@@ -390,19 +419,35 @@ namespace Enzeun.Runtime
                 return;
             }
 
-            ReturnToMenu();
+            LeaveToMenu(SessionExitReason.Disconnected);
         }
 
         private void OnTransportFailure()
         {
-            ReturnToMenu();
+            LeaveToMenu(SessionExitReason.Disconnected);
+        }
+
+        /// <summary>
+        /// 내가 골라서 나간다(ESC 메뉴 "첫 화면으로"). 접속을 끊고 첫 화면으로 돌아간다.
+        /// </summary>
+        public void ReturnToMenu()
+        {
+            LeaveToMenu(SessionExitReason.Normal);
         }
 
         /// <summary>
         /// 접속을 끊고 첫 화면으로 돌아간다. NetworkManager는 씬이 바뀌어도 남으므로 지우고 첫 화면이 새로 만든다.
+        /// Shutdown 중에 끊김 콜백이 다시 들어와도 한 번만 처리한다.
         /// </summary>
-        public void ReturnToMenu()
+        private void LeaveToMenu(SessionExitReason reason)
         {
+            if (_isLeaving)
+            {
+                return;
+            }
+
+            _isLeaving = true;
+            LastExitReason = reason;
             LeaveLobby();
             UnsubscribeSteam();
             Time.timeScale = 1f;

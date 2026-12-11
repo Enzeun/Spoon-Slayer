@@ -486,7 +486,9 @@ namespace Enzeun.Runtime
                 BossStrike strike = strikes[i];
                 float impactTime = (float)strike.ImpactTime + toLocal;
                 bool isAlive = await PlayStrikeAsync(strike, impactTime, ct);
-                if (!isAlive)
+
+                // 내려찍는 도중에 보스가 죽었으면 판정하지 않는다(처치 연출 중에 날아가는 것 방지).
+                if (!isAlive || _boss.IsDead)
                 {
                     return;
                 }

@@ -133,6 +133,47 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 1931180241634722251
+  - m_Id: 606387408437248
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768896
+    m_Localized: The game keeps running
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768897
+    m_Localized: Mouse Sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768898
+    m_Localized: Master Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768899
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768900
+    m_Localized: Sound Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768901
+    m_Localized: Resume (ESC)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768902
+    m_Localized: Main Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768903
+    m_Localized: 'Mash Left Click: Spoon     Right Click: Parry (when the boss''s
+      leg flashes)     ESC: Menu'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768904
+    m_Localized: Disconnected. (The host left or the connection failed)
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

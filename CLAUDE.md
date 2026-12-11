@@ -72,6 +72,8 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 - 사운드 클립(2026-12-11): Asset Store 팩에서 고른 wav만 `Assets/Imports/Audio/`에 넣어 13개 슬롯과 전투 음악(`Music/`)에 연결. 남의 숟가락 소리는 `PlayerNetwork.HitSoundRpc`(Unreliable) → `Feedbacks/RemoteHitFeedbacks`(3D 1.5~25m). 작업메모 16절. `Imports`는 git 제외라 다른 PC에서는 비어 보인다. 목록은 작업메모 13절.
 - 결과 화면 "오늘의 범인"(2026-12-11): `PlayerNetwork` 개인 기록(타격·날아감·범인 횟수 NetworkVariable) → `ResultView` 1등 표시. 키 `ui.result.awards.title`, `ui.result.award.*`. 작업메모 14절.
 - 친구 테스트 안내·관찰 시트: `Docs/친구테스트_안내.md`.
+- ESC 메뉴·설정(2026-12-11): `EscMenuView`(감도·볼륨·첫 화면으로, 입력 에셋 `UI/Pause`), 설정 저장 `GameSettings`(PlayerPrefs, 볼륨은 믹서 파라미터 직접), 첫 판 조작 힌트 `ControlsHintView`, 끊김 안내(`SessionExitReason` → 첫 화면 문구). 작업메모 17절.
+- 코드 점검·최적화(2026-12-11): 보스 처치 중 날아가기 버그 수정, HUD 같은 값 다시 안 그림, 데미지 숫자 풀링, 사운드 풀 32. 작업메모 18절.
 - 아직 없는 것: asmdef(지금은 Assembly-CSharp), 로비 화면(GDD상 프로토타입 범위 밖).
 
 ### 미결정 (사용자 확인 필요)
@@ -91,6 +93,7 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 - Feel의 Cinemachine 피드백(`MMF_CinemachineImpulse`)은 스크립팅 심볼 `MM_CINEMACHINE3`가 있어야 컴파일된다(설정해 둠). 시간 관련 피드백(FreezeFrame, TimescaleModifier)은 씬에 `MMTimeManager`가 없으면 에러 없이 무시된다.
 - Smart String(`{0}`)을 쓰는 Localize String Event가 인자 없이 켜지면 서식 에러가 난다. 인자를 넣은 뒤 켜지도록, 나중에 켜질 UI는 꺼진 채 저장한다.
 - 테스트 팁(Unity MCP): 에디터에 포커스가 없으면 Play 모드 시간이 멈추고 Input System 이벤트 주입도 안 먹는다. `EditorApplication.isPaused = true; Time.captureFramerate = 60;` 후 `EditorApplication.Step()`을 반복해 프레임을 넘기고, 입력 대신 `SendMessage("Swing")`, `SendMessage("Press")`로 동작을 부른다. MCP 스크립트에서는 리플렉션(`BindingFlags`)과 UniTask 반환 메서드를 쓸 수 없다.
+- uGUI 슬라이더의 min/max를 onValueChanged 리스너를 붙인 뒤 바꾸면 값 보정 이벤트가 나가 그 값이 저장된다. 범위는 리스너 전(`Awake`)에 정한다(2026-12-11 감도 0.2 저장 버그).
 - `KoreanFontFallback`은 맑은 고딕을 런타임에 대체 폰트로 붙이는 임시 장치다. 출시 전 OFL 폰트(Noto Sans KR 등) TMP 에셋으로 교체한다.
 - 빌드할 때 Addressables(Localization이 씀)가 "Addressables Build Report" 대화상자를 띄우면 에디터가 멈춘 채 기다린다(MCP 명령도 응답 없음). No를 누르면 계속된다. MCP로 빌드할 땐 이 창을 확인한다.
 - Facepunch Transport에도 `ReadOnly` 속성이 있어 Odin `ReadOnly`와 겹친다. 둘 다 쓰는 파일은 `using ReadOnlyAttribute = Sirenix.OdinInspector.ReadOnlyAttribute;`.

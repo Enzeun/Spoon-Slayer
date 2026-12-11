@@ -32,6 +32,9 @@ namespace Enzeun.Runtime
 
         private NetworkSession _session;
 
+        // 끊겨서 돌아왔으면 다음 접속을 누르기 전까지 "연결이 끊겼습니다"를 보인다.
+        private SessionExitReason _exitReason;
+
         private void OnEnable()
         {
             _soloButton.onClick.AddListener(OnSoloClicked);
@@ -64,6 +67,7 @@ namespace Enzeun.Runtime
                 _session.StateChanged += OnSessionStateChanged;
             }
 
+            _exitReason = NetworkSession.ConsumeExitReason();
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             Refresh();
@@ -80,6 +84,11 @@ namespace Enzeun.Runtime
 
         private void OnSessionStateChanged(SessionState prev, SessionState next)
         {
+            if (next == SessionState.Connecting)
+            {
+                _exitReason = SessionExitReason.Normal;
+            }
+
             Refresh();
         }
 
@@ -110,7 +119,15 @@ namespace Enzeun.Runtime
                     SetStatus("ui.menu.status.failed");
                     break;
                 default:
-                    SetStatus("ui.menu.status.idle");
+                    if (_exitReason == SessionExitReason.Disconnected)
+                    {
+                        SetStatus("ui.menu.status.disconnected");
+                    }
+                    else
+                    {
+                        SetStatus("ui.menu.status.idle");
+                    }
+
                     break;
             }
         }

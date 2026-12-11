@@ -362,8 +362,17 @@ namespace Enzeun.Runtime
 
         #region Util
 
+        /// <summary>
+        /// 숫자 인자를 넣고 다시 그린다. 값이 같으면 건너뛴다(보스 타격마다 불려서 Smart String 서식 비용을 줄인다).
+        /// </summary>
         private static void SetArgument(LocalizeStringEvent target, int value)
         {
+            var arguments = target.StringReference.Arguments;
+            if (arguments != null && arguments.Count == 1 && arguments[0] is int current && current == value)
+            {
+                return;
+            }
+
             target.StringReference.Arguments = new object[] { value };
             target.RefreshString();
         }

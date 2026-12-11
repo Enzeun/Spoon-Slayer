@@ -119,6 +119,46 @@ MonoBehaviour:
     m_Key: ui.result.award.hits
     m_Metadata:
       m_Items: []
+  - m_Id: 606387408437248
+    m_Key: ui.menu.esc.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768896
+    m_Key: ui.menu.esc.note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768897
+    m_Key: ui.menu.esc.sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768898
+    m_Key: ui.menu.esc.master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768899
+    m_Key: ui.menu.esc.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768900
+    m_Key: ui.menu.esc.sfx
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768901
+    m_Key: ui.menu.esc.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768902
+    m_Key: ui.menu.esc.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768903
+    m_Key: ui.hud.controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 606387458768904
+    m_Key: ui.menu.status.disconnected
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

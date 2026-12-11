@@ -329,7 +329,7 @@ namespace Enzeun.Runtime
         /// </summary>
         private void OrbitRagdollCamera()
         {
-            Vector2 look = _input.Intent.Look * _data.LookSensitivity;
+            Vector2 look = _input.Intent.Look * (_data.LookSensitivity * GameSettings.MouseSensitivity);
             if (look == Vector2.zero)
             {
                 return;
