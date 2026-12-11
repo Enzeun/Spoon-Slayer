@@ -16,7 +16,8 @@ MonoBehaviour:
     m_Code: en
   m_SharedData: {fileID: 11400000, guid: 7813f9b4b837b0c4899d15fd12fb33d5, type: 2}
   m_Metadata:
-    m_Items: []
+    m_Items:
+    - rid: 1931180276009140546
   m_TableData:
   - m_Id: 10032362733568
     m_Localized: PARRY!
@@ -30,6 +31,17 @@ MonoBehaviour:
     m_Localized: DOWN
     m_Metadata:
       m_Items: []
+  - m_Id: 560395938136064
+    m_Localized: Failed because of {0}!
+    m_Metadata:
+      m_Items:
+      - rid: 1931180276009140546
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 1931180276009140546
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 560395938136064

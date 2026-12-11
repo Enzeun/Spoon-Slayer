@@ -22,6 +22,7 @@ namespace Enzeun.Runtime
     /// - 연속 공격은 범위 안 전원이 전부 패링해야 그로기.
     /// - 회피 공격은 빨간 빛, 넓은 범위, 도망갈 시간이 충분해야 한다. 패링 불가, 그로기 없음.
     /// - 모든 공격은 바닥에 빨간 범위 표시를 띄운다.
+    /// - 왼다리·오른다리 중 내려찍기마다 랜덤으로 공격한다.
     /// 내려찍기 한 번의 시간 순서: 범위 표시·발 올리기 → (엇박이면 속임 동작) → 빛 켜짐(충돌 WarnDuration초 전)
     /// → 내려찍기 → 충돌 → 늦은 입력 허용 끝(빛 꺼짐) → 판정.
     /// 네트워크 흐름:
@@ -43,11 +44,9 @@ namespace Enzeun.Runtime
         [BoxGroup("참조"), SerializeField, Required, LabelText("전투 수치")]
         private CombatData _combatData;
 
-        [BoxGroup("참조"), SerializeField, Required, LabelText("구르는 다리")]
-        private Transform _stompLeg;
-
-        [BoxGroup("참조"), SerializeField, Required, LabelText("충돌 지점 (발바닥 중심)")]
-        private Transform _impactPoint;
+        [BoxGroup("참조"), SerializeField, LabelText("공격하는 다리")]
+        [Tooltip("내려찍기마다 이 중 하나를 랜덤으로 고른다. 빛 전조(라이트·구체)는 고른 다리로 옮겨 붙는다.")]
+        private BossLeg[] _legs;
 
         [BoxGroup("전조"), SerializeField, Required, LabelText("빛 전조 라이트")]
         private Light _flashLight;
@@ -119,7 +118,13 @@ namespace Enzeun.Runtime
         [ShowInInspector, ReadOnly, LabelText("마지막 판정: 전부 패링한 인원")]
         public int LastParriedCount { get; private set; }
 
-        private Vector3 _legBasePosition;
+        /// <summary>패링 실패로 그로기를 놓쳤을 때 모두에게 발생한다. 인자는 실패한 사람의 클라이언트 ID 목록.</summary>
+        public event Action<ulong[]> ParryBlamed;
+
+        private Vector3[] _legBasePositions;
+        private int _activeLeg;
+        private Vector3 _flashLocalPosition;
+        private Quaternion _flashLocalRotation;
         private Vector3 _orbBaseScale;
         private Color _flashBaseColor;
         private Renderer _orbRenderer;
@@ -130,7 +135,15 @@ namespace Enzeun.Runtime
 
         private void Awake()
         {
-            _legBasePosition = _stompLeg.localPosition;
+            _legBasePositions = new Vector3[_legs.Length];
+            for (int i = 0; i < _legs.Length; i++)
+            {
+                _legBasePositions[i] = _legs[i].Leg.localPosition;
+            }
+
+            // 빛 전조는 다리 기준 같은 자리(발등 앞)에 붙인다. 다리끼리 좌우 대칭이라 같은 로컬 위치를 쓴다.
+            _flashLocalPosition = _flashLight.transform.localPosition;
+            _flashLocalRotation = _flashLight.transform.localRotation;
             _orbBaseScale = _flashOrb.localScale;
             _flashBaseColor = _flashLight.color;
             _block = new MaterialPropertyBlock();
@@ -312,6 +325,13 @@ namespace Enzeun.Runtime
             _reports.Clear();
 
             BossStrike[] strikes = BuildStrikes(pattern);
+
+            // 내려찍기마다 다리를 랜덤으로 고른다(2026-12-11 사용자 결정).
+            for (int i = 0; i < strikes.Length; i++)
+            {
+                strikes[i].LegIndex = (byte)UnityEngine.Random.Range(0, _legs.Length);
+            }
+
             LastPattern = pattern;
             PlayAttackRpc(_attackId, pattern, strikes);
 
@@ -331,6 +351,8 @@ namespace Enzeun.Runtime
                 await ServerGroggyAsync(ct);
                 return;
             }
+
+            SendBlame(pattern);
 
             await UniTask.Delay(TimeSpan.FromSeconds(data.StompRecoverDuration), cancellationToken: ct);
             _boss.SetState(BossState.Normal);
@@ -362,6 +384,38 @@ namespace Enzeun.Runtime
             Debug.Log($"[BossStompPattern] : {pattern} 판정 범위 안 {inRange}명, 전부 패링 {parried}명");
 #endif
             return pattern != BossAttackPattern.Escape && inRange > 0 && parried == inRange;
+        }
+
+        /// <summary>
+        /// 패링 실패로 그로기를 놓쳤으면 실패한 사람 목록을 모두에게 알린다(GDD 제안: 실패 범인 표시).
+        /// 회피 공격은 막는 공격이 아니라서 알리지 않는다.
+        /// </summary>
+        private void SendBlame(BossAttackPattern pattern)
+        {
+            if (pattern == BossAttackPattern.Escape)
+            {
+                return;
+            }
+
+            List<ulong> failed = new List<ulong>();
+            foreach (KeyValuePair<ulong, bool> report in _reports)
+            {
+                if (!report.Value)
+                {
+                    failed.Add(report.Key);
+                }
+            }
+
+            if (failed.Count > 0)
+            {
+                BlameRpc(failed.ToArray());
+            }
+        }
+
+        [Rpc(SendTo.Everyone)]
+        private void BlameRpc(ulong[] failedClientIds)
+        {
+            ParryBlamed?.Invoke(failedClientIds);
         }
 
         [Rpc(SendTo.Server)]
@@ -445,8 +499,9 @@ namespace Enzeun.Runtime
             float topHeight = data.StompRaiseHeight;
 
             // 1. 바닥 범위 표시 + 발 올리기. 늦게 받은 만큼 빨리 올린다.
+            SelectLeg(strike.LegIndex);
             ShowArea(strike.Radius, strike.IsParryable);
-            PlayFeedbacks(_raiseFeedbacks, _impactPoint.position);
+            PlayFeedbacks(_raiseFeedbacks, ImpactPosition);
             await MoveLegAsync(topHeight, feintStart - Time.time, Ease.OutQuad, ct);
             if (_boss.IsDead)
             {
@@ -467,13 +522,13 @@ namespace Enzeun.Runtime
             float litEnd = strike.IsParryable ? impactTime + _combatData.ParryLateGrace : impactTime;
             Color flashColor = strike.IsParryable ? _flashBaseColor : _escapeFlashColor;
             PlayFlash(litEnd - Time.time, flashColor);
-            PlayFeedbacks(_flashFeedbacks, _impactPoint.position);
+            PlayFeedbacks(_flashFeedbacks, ImpactPosition);
 
             await WaitUntilAsync(impactTime - data.StompSlamDuration, ct);
 
             // 4. 내려찍기
             await MoveLegAsync(0f, Mathf.Clamp(impactTime - Time.time, 0.02f, data.StompSlamDuration), Ease.InQuad, ct);
-            PlayFeedbacks(_impactFeedbacks, _impactPoint.position);
+            PlayFeedbacks(_impactFeedbacks, ImpactPosition);
             HideArea();
 
             // 5. 늦게 누른 패링까지 받아 준다. 판정 기준은 정해진 충돌 시각이다.
@@ -485,10 +540,26 @@ namespace Enzeun.Runtime
             return true;
         }
 
+        /// <summary>지금 공격하는 다리의 충돌 지점(발바닥 중심).</summary>
+        private Vector3 ImpactPosition => _legs[_activeLeg].ImpactPoint.position;
+
+        /// <summary>
+        /// 공격할 다리를 정하고 빛 전조를 그 다리로 옮긴다. 범위 밖 번호는 0~마지막으로 자른다.
+        /// </summary>
+        private void SelectLeg(int legIndex)
+        {
+            _activeLeg = Mathf.Clamp(legIndex, 0, _legs.Length - 1);
+
+            Transform flash = _flashLight.transform;
+            flash.SetParent(_legs[_activeLeg].Leg, false);
+            flash.localPosition = _flashLocalPosition;
+            flash.localRotation = _flashLocalRotation;
+        }
+
         private UniTask MoveLegAsync(float height, float duration, Ease ease, CancellationToken ct)
         {
-            return _stompLeg
-                .DOLocalMove(_legBasePosition + Vector3.up * height, Mathf.Max(0.02f, duration))
+            return _legs[_activeLeg].Leg
+                .DOLocalMove(_legBasePositions[_activeLeg] + Vector3.up * height, Mathf.Max(0.02f, duration))
                 .SetEase(ease)
                 .SetLink(gameObject)
                 .ToUniTask(cancellationToken: ct);
@@ -511,7 +582,7 @@ namespace Enzeun.Runtime
                 return;
             }
 
-            Vector3 center = _impactPoint.position;
+            Vector3 center = ImpactPosition;
             float distance = Vector3.ProjectOnPlane(target.transform.position - center, Vector3.up).magnitude;
             if (distance > strike.Radius)
             {
@@ -526,7 +597,7 @@ namespace Enzeun.Runtime
         [Rpc(SendTo.Everyone)]
         private void KneelRpc()
         {
-            PlayFeedbacks(_groggyFeedbacks, _impactPoint.position);
+            PlayFeedbacks(_groggyFeedbacks, ImpactPosition);
             _visual.KneelAsync(destroyCancellationToken).Forget();
         }
 
@@ -550,7 +621,11 @@ namespace Enzeun.Runtime
 
         private void ResetLeg()
         {
-            _stompLeg.localPosition = _legBasePosition;
+            for (int i = 0; i < _legs.Length; i++)
+            {
+                _legs[i].Leg.localPosition = _legBasePositions[i];
+            }
+
             HideFlash();
             HideArea();
         }
@@ -634,7 +709,7 @@ namespace Enzeun.Runtime
             }
 
             Transform area = _areaIndicator.transform;
-            Vector3 center = _impactPoint.position;
+            Vector3 center = ImpactPosition;
             area.position = new Vector3(center.x, transform.position.y + _areaGroundOffset, center.z);
 
             // 부모 크기와 상관없이 세계 기준 지름이 2r이 되게 한다.

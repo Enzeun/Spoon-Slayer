@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Sirenix.OdinInspector;
+using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -63,6 +65,10 @@ namespace Enzeun.Runtime
             _remoteBody.SetActive(false);
             _input.enabled = true;
 
+            FixedString64Bytes displayName = default;
+            displayName.CopyFromTruncated(BuildLocalName());
+            _displayName.Value = displayName;
+
             _hp.Value = _combatant.Health.Hp;
             _isDown.Value = _combatant.Health.IsDown;
             _combatant.Health.HpChanged += OnLocalHpChanged;
@@ -93,6 +99,44 @@ namespace Enzeun.Runtime
             _hp.OnValueChanged += OnRemoteHealthChanged;
             _isDown.OnValueChanged += OnRemoteDownChanged;
             _combatant.Health.ApplyRemoteState(_hp.Value, _isDown.Value);
+        }
+
+        #endregion
+
+        #region Name
+
+        private readonly NetworkVariable<FixedString64Bytes> _displayName = new NetworkVariable<FixedString64Bytes>(
+            default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        /// <summary>화면에 보일 이름(Steam 닉네임 또는 "P번호"). 주인이 정해 보낸다.</summary>
+        public string DisplayName => _displayName.Value.ToString();
+
+        private string BuildLocalName()
+        {
+            if (NetworkSession.Instance != null)
+            {
+                return NetworkSession.Instance.GetLocalPlayerName(OwnerClientId);
+            }
+
+            return "P" + (OwnerClientId + 1);
+        }
+
+        /// <summary>
+        /// 클라이언트 ID로 플레이어 이름을 찾는다. 이미 나간 사람이면 "P번호".
+        /// </summary>
+        public static string FindDisplayName(ulong clientId)
+        {
+            IReadOnlyList<PlayerCombatant> players = PlayerCombatant.All;
+            for (int i = 0; i < players.Count; i++)
+            {
+                PlayerNetwork network = players[i].Network;
+                if (network != null && network.IsSpawned && network.OwnerClientId == clientId)
+                {
+                    return network.DisplayName;
+                }
+            }
+
+            return "P" + (clientId + 1);
         }
 
         #endregion
@@ -199,9 +243,18 @@ namespace Enzeun.Runtime
         /// <summary>
         /// 내 화면에서 쓰러진 동료(이 플레이어)의 래그돌을 때렸다. 주인에게 알린다.
         /// </summary>
-        public void RequestReviveHit()
+        public void RequestReviveHit(Vector3 hitDirection)
         {
+            // 때린 내 화면에서는 바로 튀게 하고(내 타격 연출은 로컬 즉시), 다른 사람에게는 알린다.
+            _combatant.Ragdoll.BounceFromRevive(hitDirection);
+            ReviveBounceRpc(hitDirection);
             ReviveHitRpc();
+        }
+
+        [Rpc(SendTo.NotMe)]
+        private void ReviveBounceRpc(Vector3 hitDirection)
+        {
+            _combatant.Ragdoll.BounceFromRevive(hitDirection);
         }
 
         [Rpc(SendTo.Owner)]

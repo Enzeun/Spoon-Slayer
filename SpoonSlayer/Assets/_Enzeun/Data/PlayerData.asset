@@ -13,8 +13,25 @@ MonoBehaviour:
   m_Name: PlayerData
   m_EditorClassIdentifier: Assembly-CSharp::Enzeun.SO.PlayerData
   _maxHp: 100
+  _reviveHits: 10
+  _reviveHpRatio: 0.5
+  _soloAutoReviveDelay: 5
+  _reviveBounceUpSpeed: 4
+  _reviveBouncePushSpeed: 0.8
+  _reviveBounceSpin: 8
+  _ragdollMinDuration: 1.5
+  _ragdollMaxDuration: 5
+  _ragdollSettleSpeed: 1
+  _killHeight: -30
   _walkSpeed: 5
   _runSpeed: 8
   _jumpHeight: 1.2
   _gravity: -20
+  _fallGravityMultiplier: 2
+  _maxFallSpeed: 40
   _lookSensitivity: 0.1
+  _maxLookPitch: 85
+  _landingMinSpeed: 4
+  _landingDipPerSpeed: 0.02
+  _landingMaxDip: 0.35
+  _landingDipDuration: 0.25

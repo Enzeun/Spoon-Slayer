@@ -178,6 +178,20 @@ namespace Enzeun.Runtime
             SetFlung(false);
         }
 
+        /// <summary>
+        /// 쓰러진 래그돌이 부활 타격을 맞아 통통 튄다(GDD 제안: 과격한 부활). 래그돌이 없으면 무시한다.
+        /// </summary>
+        public void BounceFromRevive(Vector3 hitDirection)
+        {
+            if (CurrentBody == null)
+            {
+                return;
+            }
+
+            Vector3 push = Vector3.ProjectOnPlane(hitDirection, Vector3.up).normalized * _data.ReviveBouncePushSpeed;
+            CurrentBody.Bounce(push, _data.ReviveBounceUpSpeed, _data.ReviveBounceSpin);
+        }
+
         private async UniTaskVoid RecoverAsync(CancellationToken ct)
         {
             float startTime = Time.time;

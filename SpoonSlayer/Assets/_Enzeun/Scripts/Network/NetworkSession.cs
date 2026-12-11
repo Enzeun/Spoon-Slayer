@@ -77,6 +77,20 @@ namespace Enzeun.Runtime
 
         private Lobby? _lobby;
 
+        /// <summary>
+        /// 내 플레이어 이름. Steam이 켜져 있으면 Steam 닉네임, 아니면 "P번호"(클라이언트 ID + 1).
+        /// "P번호"는 문장이 아니라 식별 기호라 현지화하지 않는다.
+        /// </summary>
+        public string GetLocalPlayerName(ulong clientId)
+        {
+            if (IsSteamReady && SteamClient.IsValid)
+            {
+                return SteamClient.Name;
+            }
+
+            return "P" + (clientId + 1);
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)

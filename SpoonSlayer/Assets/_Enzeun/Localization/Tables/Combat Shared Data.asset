@@ -27,6 +27,10 @@ MonoBehaviour:
     m_Key: combat.player.down
     m_Metadata:
       m_Items: []
+  - m_Id: 560395938136064
+    m_Key: combat.parry.blame
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

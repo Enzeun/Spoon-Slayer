@@ -33,6 +33,23 @@ namespace Enzeun.SO
 
         #endregion
 
+        #region ReviveBounce
+
+        [BoxGroup("과격한 부활 (제안)"), SerializeField, LabelText("맞을 때 튀는 위 속도(m/s)"), MinValue(0f)]
+        private float _reviveBounceUpSpeed = 4f;
+
+        [BoxGroup("과격한 부활 (제안)"), SerializeField, LabelText("때린 방향으로 밀리는 속도(m/s)"), MinValue(0f)]
+        private float _reviveBouncePushSpeed = 0.8f;
+
+        [BoxGroup("과격한 부활 (제안)"), SerializeField, LabelText("무작위 회전 세기(rad/s)"), MinValue(0f)]
+        private float _reviveBounceSpin = 8f;
+
+        public float ReviveBounceUpSpeed => _reviveBounceUpSpeed;
+        public float ReviveBouncePushSpeed => _reviveBouncePushSpeed;
+        public float ReviveBounceSpin => _reviveBounceSpin;
+
+        #endregion
+
         #region Ragdoll
 
         [BoxGroup("래그돌 (임시)"), SerializeField, LabelText("최소 날아가는 시간(초)"), MinValue(0f)]

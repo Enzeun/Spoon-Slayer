@@ -33,6 +33,7 @@ namespace Enzeun.Runtime
             _boss.TotalHitsChanged += OnTotalHitsChanged;
             _boss.StateChanged += OnBossStateChanged;
             _match.StateChanged += OnMatchStateChanged;
+            _stomp.ParryBlamed += OnParryBlamed;
             PlayerCombatant.LocalChanged += OnLocalPlayerChanged;
             BindPlayer(PlayerCombatant.Local);
         }
@@ -43,6 +44,7 @@ namespace Enzeun.Runtime
             _boss.TotalHitsChanged -= OnTotalHitsChanged;
             _boss.StateChanged -= OnBossStateChanged;
             _match.StateChanged -= OnMatchStateChanged;
+            _stomp.ParryBlamed -= OnParryBlamed;
             PlayerCombatant.LocalChanged -= OnLocalPlayerChanged;
             BindPlayer(null);
         }
@@ -54,6 +56,7 @@ namespace Enzeun.Runtime
             _bossName.StringReference = _boss.Data.DisplayName;
             RefreshAll();
             _popupGroup.alpha = 0f;
+            _blameGroup.alpha = 0f;
         }
 
         private void OnLocalPlayerChanged(PlayerCombatant prev, PlayerCombatant next)
@@ -293,6 +296,55 @@ namespace Enzeun.Runtime
                 .Append(rect.DOScale(1f, 0.15f).SetEase(Ease.OutBack))
                 .AppendInterval(_popupHold)
                 .Append(_popupGroup.DOFade(0f, 0.3f))
+                .SetUpdate(true)
+                .SetLink(gameObject);
+        }
+
+        #endregion
+
+        #region Blame
+
+        [BoxGroup("실패 범인 (제안)"), SerializeField, Required, LabelText("패링 판정")]
+        private BossStompPattern _stomp;
+
+        [BoxGroup("실패 범인 (제안)"), SerializeField, Required, LabelText("범인 그룹")]
+        private CanvasGroup _blameGroup;
+
+        [BoxGroup("실패 범인 (제안)"), SerializeField, Required, LabelText("범인 문구 {0}")]
+        private LocalizeStringEvent _blame;
+
+        [BoxGroup("실패 범인 (제안)"), SerializeField, LabelText("보이는 시간(초)"), MinValue(0f)]
+        private float _blameHold = 1.6f;
+
+        private Sequence _blameTween;
+
+        private void OnParryBlamed(ulong[] failedClientIds)
+        {
+            // 이름은 사람마다 다른 값이라 목록만 쉼표로 잇고, 문장은 Smart String {0} 하나로 만든다.
+            string[] names = new string[failedClientIds.Length];
+            for (int i = 0; i < failedClientIds.Length; i++)
+            {
+                names[i] = PlayerNetwork.FindDisplayName(failedClientIds[i]);
+            }
+
+            // 문구 오브젝트는 꺼진 채 저장돼 있다. 인자 없이 켜지면 Smart String 서식 에러가 나므로 인자를 넣은 뒤 켠다.
+            _blame.StringReference.Arguments = new object[] { string.Join(", ", names) };
+            _blame.gameObject.SetActive(true);
+            _blame.RefreshString();
+
+            if (_blameTween != null && _blameTween.IsActive())
+            {
+                _blameTween.Kill();
+            }
+
+            RectTransform rect = (RectTransform)_blameGroup.transform;
+            rect.localScale = Vector3.one * 1.6f;
+            _blameGroup.alpha = 1f;
+            _blameTween = DOTween.Sequence()
+                .Append(rect.DOScale(1f, 0.2f).SetEase(Ease.OutBack))
+                .Join(rect.DOShakeAnchorPos(0.4f, 12f, 20))
+                .AppendInterval(_blameHold)
+                .Append(_blameGroup.DOFade(0f, 0.3f))
                 .SetUpdate(true)
                 .SetLink(gameObject);
         }

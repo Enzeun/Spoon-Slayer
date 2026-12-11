@@ -234,6 +234,12 @@ namespace Enzeun.Runtime
 
         private void Update()
         {
+            CheckBowling();
+            UpdateDown();
+        }
+
+        private void UpdateDown()
+        {
             // 다른 사람의 체력은 그 사람 컴퓨터가 정한다. 여기서는 내 플레이어만 처리한다.
             if (!IsLocal || !_health.IsDown)
             {
@@ -260,6 +266,76 @@ namespace Enzeun.Runtime
             int prev = ReviveProgress;
             ReviveProgress = next;
             ReviveProgressChanged?.Invoke(prev, next);
+        }
+
+        #endregion
+
+        #region Bowling
+
+        /// <summary>몸 중심 높이(발에서 m). 날아오는 래그돌 골반과 거리를 잰다.</summary>
+        private const float BodyCenterHeight = 0.9f;
+
+        /// <summary>
+        /// 래그돌 볼링(GDD 제안, 2026-12-11 사용자 결정): 빠르게 날아오는 동료 래그돌에 맞으면 나도 날아간다.
+        /// 맞은 사람 컴퓨터가 판정한다(내 화면에 보이는 동료 래그돌 기준). 날아가기는 기존 동기화(FlingRpc)로 남에게 보인다.
+        /// 물리 충돌(레이어 6/7)은 켜지 않고 거리로만 본다. 맞은 나도 래그돌이 되므로 연쇄로 이어질 수 있다.
+        /// </summary>
+        private void CheckBowling()
+        {
+            if (!_combatData.BowlingEnabled || !CanReceiveStomp)
+            {
+                return;
+            }
+
+            Vector3 center = transform.position + Vector3.up * BodyCenterHeight;
+            float radiusSqr = _combatData.BowlingRadius * _combatData.BowlingRadius;
+            float minSpeedSqr = _combatData.BowlingMinSpeed * _combatData.BowlingMinSpeed;
+
+            for (int i = 0; i < Registered.Count; i++)
+            {
+                PlayerCombatant other = Registered[i];
+                if (other == this)
+                {
+                    continue;
+                }
+
+                RagdollBody body = other.Ragdoll.CurrentBody;
+                if (body == null)
+                {
+                    continue;
+                }
+
+                Rigidbody pelvis = body.Pelvis;
+                Vector3 velocity = pelvis.linearVelocity;
+                if (velocity.sqrMagnitude < minSpeedSqr || (pelvis.position - center).sqrMagnitude > radiusSqr)
+                {
+                    continue;
+                }
+
+                GetBowled(velocity);
+                return;
+            }
+        }
+
+        private void GetBowled(Vector3 incomingVelocity)
+        {
+            Vector3 velocity = incomingVelocity * _combatData.BowlingSpeedTransfer;
+            velocity.y = Mathf.Max(velocity.y, _combatData.BowlingMinUpSpeed);
+
+            // 날아가기 세기는 보스 넉백보다 세지 않게 자른다(연쇄로 점점 세지는 것 방지).
+            velocity = Vector3.ClampMagnitude(velocity, _combatData.KnockbackForce);
+
+            if (_combatData.BowlingDamage > 0)
+            {
+                _health.TakeDamage(_combatData.BowlingDamage);
+            }
+
+            _ragdoll.Fling(this, velocity);
+            SetFlungCount(FlungCount + 1);
+
+#if UNITY_EDITOR
+            Debug.Log($"[PlayerCombatant] : 래그돌 볼링에 맞음 {velocity}");
+#endif
         }
 
         #endregion

@@ -16,7 +16,8 @@ MonoBehaviour:
     m_Code: ko
   m_SharedData: {fileID: 11400000, guid: 7813f9b4b837b0c4899d15fd12fb33d5, type: 2}
   m_Metadata:
-    m_Items: []
+    m_Items:
+    - rid: 1931180276009140545
   m_TableData:
   - m_Id: 10032362733568
     m_Localized: "\uD328\uB9C1!"
@@ -30,6 +31,17 @@ MonoBehaviour:
     m_Localized: "\uC4F0\uB7EC\uC84C\uB2E4"
     m_Metadata:
       m_Items: []
+  - m_Id: 560395938136064
+    m_Localized: "{0} \uB54C\uBB38\uC5D0 \uC2E4\uD328!"
+    m_Metadata:
+      m_Items:
+      - rid: 1931180276009140545
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 1931180276009140545
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 560395938136064

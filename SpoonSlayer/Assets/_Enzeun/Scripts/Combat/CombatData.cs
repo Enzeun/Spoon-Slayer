@@ -77,5 +77,34 @@ namespace Enzeun.SO
         public float GroggyDamageMultiplier => _groggyDamageMultiplier;
 
         #endregion
+
+        #region Bowling
+
+        [BoxGroup("래그돌 볼링 (제안)"), SerializeField, LabelText("켜기")]
+        private bool _bowlingEnabled = true;
+
+        [BoxGroup("래그돌 볼링 (제안)"), SerializeField, LabelText("이 속도 이상으로 날아오면 맞음(m/s)"), MinValue(0f)]
+        private float _bowlingMinSpeed = 6f;
+
+        [BoxGroup("래그돌 볼링 (제안)"), SerializeField, LabelText("맞는 거리 (골반~내 몸 중심, m)"), MinValue(0.1f)]
+        private float _bowlingRadius = 1.2f;
+
+        [BoxGroup("래그돌 볼링 (제안)"), SerializeField, LabelText("받는 속도 비율"), Range(0f, 2f)]
+        private float _bowlingSpeedTransfer = 0.8f;
+
+        [BoxGroup("래그돌 볼링 (제안)"), SerializeField, LabelText("최소 위 속도(m/s)"), MinValue(0f)]
+        private float _bowlingMinUpSpeed = 4f;
+
+        [BoxGroup("래그돌 볼링 (제안)"), SerializeField, LabelText("데미지"), MinValue(0)]
+        private int _bowlingDamage = 0;
+
+        public bool BowlingEnabled => _bowlingEnabled;
+        public float BowlingMinSpeed => _bowlingMinSpeed;
+        public float BowlingRadius => _bowlingRadius;
+        public float BowlingSpeedTransfer => _bowlingSpeedTransfer;
+        public float BowlingMinUpSpeed => _bowlingMinUpSpeed;
+        public int BowlingDamage => _bowlingDamage;
+
+        #endregion
     }
 }

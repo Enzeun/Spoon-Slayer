@@ -53,10 +53,10 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
   - 템플릿 입력 에셋 `Assets/InputSystem_Actions.inputactions`는 지웠다(2026-12-11, 사용자 컨펌).
 - 1주차 전투 루프 (2026-12-10 밤, 커밋 `ab9f91a`). 자세한 판단·미검증 목록은 `Docs/작업메모_2026-12-10.md`.
   - 타격: `SpoonAttack`(연타 레이캐스트, 초당 상한, DamageNumbersPro, Feel) → `BossHitbox` → `BossController.RequestHit`(보스 체력은 여기서만 바뀜, 2주차 ServerRpc 자리).
-  - 보스: `RockGiant`(프리미티브, 히트박스 20개). `BossStompPattern`(이름은 그대로지만 패턴 4종을 돌린다: 발 구르기·연속·엇박·회피. 내려찍기 1번 = `BossStrike`, 종류 = `BossAttackPattern`, `Boss/BossAttackTypes.cs`. 바닥 범위 원판 `RockGiant/AttackArea`. 테스트용 버튼 "다음 패턴 지정"), `BossVisual`(무릎 꿇기·일어나기·쓰러짐, DOTween). 수치는 `Data/BossData_RockGiant`.
+  - 보스: `RockGiant`(프리미티브, 히트박스 20개). `BossStompPattern`(이름은 그대로지만 패턴 4종을 돌린다: 발 구르기·연속·엇박·회피. 내려찍기 1번 = `BossStrike`, 종류 = `BossAttackPattern`, `Boss/BossAttackTypes.cs`. 바닥 범위 원판 `RockGiant/AttackArea`. 공격 다리는 `_legs`(오른다리·왼다리, 충돌 지점 `StompImpactPoint_R/_L`) 중 내려찍기마다 랜덤(`BossStrike.LegIndex`), 빛 전조 `StompFlash`는 고른 다리로 옮겨 붙는다. 테스트용 버튼 "다음 패턴 지정"), `BossVisual`(무릎 꿇기·일어나기·쓰러짐, DOTween). 수치는 `Data/BossData_RockGiant`.
   - 플레이어: `PlayerParry`(누른 시각만 기록) · `PlayerCombatant`(발 구르기 판정, 정적 목록 `All`) · `PlayerHealth`(다운·부활) · `PlayerRagdoll`(`Prefabs/PlayerRagdoll` 생성, `RagdollCamera` 우선순위 20).
   - 판: `Match`(`MatchManager` 승리·패배·재시작, 클로즈업 카메라 우선순위 30, 처치 슬로우, `MMTimeManager`). `UI`(`HudView`, `ResultView`, 결과 화면 루트는 꺼진 채 저장). 강화 재질은 `SpoonProgress`(정적, 실행 중만 유지).
-  - 문구 키: `ui.hud.*`, `ui.result.*`, `combat.parry.success`, `combat.boss.groggy`, `combat.player.down`, `spoon.<재질>.name`, `boss.rockgiant.name|title`.
+  - 문구 키: `ui.hud.*`, `ui.result.*`, `combat.parry.success`, `combat.boss.groggy`, `combat.player.down`, `combat.parry.blame`(Smart `{0}` = 실패한 사람 이름), `spoon.<재질>.name`, `boss.rockgiant.name|title`.
   - 레이어: 6 Player, 7 Ragdoll(서로 충돌 안 함).
 - 멀티플레이 (2026-12-11). 자세한 흐름·미검증 목록은 `Docs/작업메모_2026-12-11.md`.
   - 패키지: NGO 2.14.0, Unity Transport 2.7.5, Multiplayer Play Mode 2.0.2, Facepunch Transport(git, community contributions).
@@ -64,6 +64,7 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
   - `NetworkSession`: 혼자 하기·같은 PC 호스트/참가(Unity Transport 127.0.0.1:7777)·Steam 방(친구 전용 로비, AppID 480, F1 초대, 초대 수락 시 자동 참가). 끊기면 NetworkManager를 지우고 0번 씬으로. 실행 인자 `-localhost`, `-localjoin`.
   - 플레이어: `MatchManager`(호스트)가 접속자마다 `Player.prefab`을 `SpawnAsPlayerObject(destroyWithScene: true)`로 만든다. 다시 하기는 호스트만, 씬을 다시 불러 모두 새로 만든다. `PlayerNetwork`가 주인 판별(입력·1인칭 카메라·손은 주인만, 다른 사람에겐 `RemoteBody` 캡슐), 체력·다운 NetworkVariable(주인 쓰기), 날아가기 RPC(시작 위치·속도 + 골반 보정), 부활 타격 RPC. 이동은 NetworkTransform(주인 권한). `PlayerInputReader`는 프리팹에서 꺼져 있고 주인만 켠다.
   - 보스: `BossController`(NetworkBehaviour) 체력·팀 타수·상태 NetworkVariable, 클라이언트는 `HitRpc(데미지)`. `BossStompPattern`은 호스트가 패턴과 내려찍기마다의 충돌 서버 시각을 `PlayAttackRpc(BossStrike[])`로 보내고, 각자 연출·자기 플레이어만 판정해 내려찍기마다 `ReportStrikeRpc`로 보고(한 번이라도 실패하면 실패), 호스트가 모아서 그로기(`KneelRpc`/`StandUpRpc`).
+  - 웃음 장치(2026-12-11): 그로기를 놓치면 호스트가 실패한 사람 클라이언트 ID를 `BossStompPattern.BlameRpc`로 보내고 `HudView`가 "OO 때문에 실패!"(HUD `Blame`, 문구 오브젝트는 꺼진 채 저장)를 띄운다. 이름은 `PlayerNetwork` 이름 NetworkVariable(Steam 닉네임 또는 "P번호"). 부활 타격은 `RequestReviveHit(방향)`이 내 화면에서 바로 래그돌을 튀기고 `ReviveBounceRpc`(NotMe)로 남에게도 튀긴다. 바닥 가까이 있을 때만 튐(`RagdollBody.Bounce`). 래그돌 볼링은 `PlayerCombatant.CheckBowling`이 내 화면의 동료 래그돌 골반 속도·거리로 판정해 나를 날린다(맞은 사람 컴퓨터가 판정, 동기화는 기존 FlingRpc).
   - UI: `HudView`·`ResultView`는 `PlayerCombatant.Local`/`LocalChanged`로 내 플레이어에 연결. 결과 화면은 클라이언트에게 "호스트를 기다리는 중". `InviteHintView`는 Steam 로비에 있을 때 "F1: 친구 초대".
   - 네트워크 프리팹 목록은 NGO가 자동으로 만든 `Assets/DefaultNetworkPrefabs.asset`을 쓴다(NGO 관리 파일이라 `_Enzeun`으로 옮기지 않음).
 - 빌드: `D:\Git\Spoon-Slayer\Builds\SpoonSlayer_Proto\`(+ 같은 폴더 zip). `Builds/`는 git에서 빠진다.
@@ -91,4 +92,5 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 - MCP 스크립트에서는 Facepunch 어셈블리를 참조할 수 없다. `System.Type.GetType("Netcode.Transports.Facepunch.FacepunchTransport, Facepunch Transport for Netcode for GameObjects")`로 다룬다.
 - Steam 오버레이(초대 창)는 에디터에서 안 뜬다. Steam 테스트는 빌드로 한다. Facepunch Transport의 `Shutdown`은 `SteamClient.Shutdown()`까지 부르므로, 끊긴 뒤 첫 화면의 `NetworkSession`이 Steam을 다시 켠다.
 - 에디터 Play 종료 시 NGO 내부 `NetworkObject.OnNetworkBehaviourDestroyed` NullReference가 몇 줄 찍힌다(NetworkManager가 먼저 지워져서). 게임 진행 중에는 안 난다.
+- 코드가 Transform을 직접 움직이는 오브젝트(보스 다리 등)에 Rigidbody를 붙일 땐 Kinematic + Interpolation None. 보간을 켜면 트윈이 끝난 뒤 옛 위치로 되돌아가 다리가 공중에 남는다(2026-12-11 수정).
 - 서드파티 코드를 `_Enzeun` 자체 asmdef에서 쓸 때는 참조를 직접 추가한다. 특히 `ToUniTask()`는 `UniTask`, `UniTask.DOTween`, `DOTween` 참조가 모두 필요하다(DOTween에는 지금 asmdef가 없다).

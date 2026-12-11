@@ -1,7 +1,26 @@
+using System;
+using Sirenix.OdinInspector;
 using Unity.Netcode;
+using UnityEngine;
 
 namespace Enzeun.Runtime
 {
+    /// <summary>
+    /// 내려찍기에 쓰는 다리 하나. 다리를 위아래로 움직이고, 충돌 지점은 발바닥 중심(땅 높이)에 둔다.
+    /// </summary>
+    [Serializable]
+    public class BossLeg
+    {
+        [SerializeField, Required, LabelText("다리")]
+        private Transform _leg;
+
+        [SerializeField, Required, LabelText("충돌 지점 (발바닥 중심)")]
+        private Transform _impactPoint;
+
+        public Transform Leg => _leg;
+        public Transform ImpactPoint => _impactPoint;
+    }
+
     /// <summary>
     /// 보스 공격 패턴 종류.
     /// </summary>
@@ -39,8 +58,12 @@ namespace Enzeun.Runtime
         /// <summary>패링할 수 있는지. false면 범위 안은 무조건 날아간다.</summary>
         public bool IsParryable;
 
+        /// <summary>내려찍는 다리 번호(BossStompPattern의 다리 목록 기준).</summary>
+        public byte LegIndex;
+
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
+            serializer.SerializeValue(ref LegIndex);
             serializer.SerializeValue(ref ImpactTime);
             serializer.SerializeValue(ref WarnDuration);
             serializer.SerializeValue(ref FeintDuration);

@@ -16,6 +16,16 @@ MonoBehaviour:
   _hitRange: 2.5
   _parryWindow: 0.6
   _parryFailDamage: 10
+  _parryLateGrace: 0.08
+  _parryCooldown: 0.5
+  _parryEarlyLockout: 0.5
   _knockbackForce: 25
+  _knockbackAngle: 50
   _groggyDuration: 4
   _groggyDamageMultiplier: 3
+  _bowlingEnabled: 1
+  _bowlingMinSpeed: 6
+  _bowlingRadius: 1.2
+  _bowlingSpeedTransfer: 0.8
+  _bowlingMinUpSpeed: 4
+  _bowlingDamage: 0
