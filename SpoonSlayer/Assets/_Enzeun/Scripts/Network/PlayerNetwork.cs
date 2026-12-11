@@ -56,6 +56,8 @@ namespace Enzeun.Runtime
             _combatant.Ragdoll.FlungChanged -= OnFlungChanged;
             _combatant.Health.HpChanged -= OnLocalHpChanged;
             _combatant.Health.DownChanged -= OnLocalDownChanged;
+            _combatant.Attack.HitCountChanged -= OnLocalHitCountChanged;
+            _combatant.FlungCountChanged -= OnLocalFlungCountChanged;
             _hp.OnValueChanged -= OnRemoteHealthChanged;
             _isDown.OnValueChanged -= OnRemoteDownChanged;
         }
@@ -73,6 +75,11 @@ namespace Enzeun.Runtime
             _isDown.Value = _combatant.Health.IsDown;
             _combatant.Health.HpChanged += OnLocalHpChanged;
             _combatant.Health.DownChanged += OnLocalDownChanged;
+
+            _hitCount.Value = _combatant.Attack.HitCount;
+            _flungCount.Value = _combatant.FlungCount;
+            _combatant.Attack.HitCountChanged += OnLocalHitCountChanged;
+            _combatant.FlungCountChanged += OnLocalFlungCountChanged;
         }
 
         private void SetupRemote()
@@ -167,6 +174,52 @@ namespace Enzeun.Runtime
         private void OnRemoteDownChanged(bool prev, bool next)
         {
             _combatant.Health.ApplyRemoteState(_hp.Value, next);
+        }
+
+        #endregion
+
+        #region Stats
+
+        // 결과 화면 "오늘의 범인"용 개인 기록. 주인이 세고, 모두가 같은 숫자를 본다.
+        private readonly NetworkVariable<int> _hitCount = new NetworkVariable<int>(
+            0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        private readonly NetworkVariable<int> _flungCount = new NetworkVariable<int>(
+            0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        private readonly NetworkVariable<int> _blamedCount = new NetworkVariable<int>(
+            0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        /// <summary>숟가락으로 보스를 때린 횟수.</summary>
+        public int HitCount => _hitCount.Value;
+
+        /// <summary>날아간 횟수(발 구르기 실패·볼링).</summary>
+        public int FlungCount => _flungCount.Value;
+
+        /// <summary>그로기 실패의 범인으로 지목된 횟수.</summary>
+        public int BlamedCount => _blamedCount.Value;
+
+        /// <summary>
+        /// 범인으로 지목됐다. 범인 알림은 모두에게 가지만, 숫자는 주인만 올린다.
+        /// </summary>
+        public void IncreaseBlamedCount()
+        {
+            if (!IsSpawned || !IsOwner)
+            {
+                return;
+            }
+
+            _blamedCount.Value = _blamedCount.Value + 1;
+        }
+
+        private void OnLocalHitCountChanged(int prev, int next)
+        {
+            _hitCount.Value = next;
+        }
+
+        private void OnLocalFlungCountChanged(int prev, int next)
+        {
+            _flungCount.Value = next;
         }
 
         #endregion

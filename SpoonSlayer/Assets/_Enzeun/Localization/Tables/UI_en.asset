@@ -114,6 +114,25 @@ MonoBehaviour:
     m_Localized: 'F1: Invite friends'
     m_Metadata:
       m_Items: []
+  - m_Id: 580116603437056
+    m_Localized: '- Today''s Culprits -'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580116657963008
+    m_Localized: 'Culprit: {0} ({1} fails)'
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 580116662157312
+    m_Localized: 'Frequent Flyer: {0} (flung {1}x)'
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 580116662157313
+    m_Localized: 'Spoon Master: {0} ({1} hits)'
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
   references:
     version: 2
     RefIds:
@@ -129,3 +148,6 @@ MonoBehaviour:
         - id: 10033914626052
         - id: 10033914626053
         - id: 10033914626054
+        - id: 580116657963008
+        - id: 580116662157312
+        - id: 580116662157313

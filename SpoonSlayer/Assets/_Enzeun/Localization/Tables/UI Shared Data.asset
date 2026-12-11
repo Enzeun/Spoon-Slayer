@@ -103,6 +103,22 @@ MonoBehaviour:
     m_Key: ui.hud.invite
     m_Metadata:
       m_Items: []
+  - m_Id: 580116603437056
+    m_Key: ui.result.awards.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580116657963008
+    m_Key: ui.result.award.blamed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580116662157312
+    m_Key: ui.result.award.flung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 580116662157313
+    m_Key: ui.result.award.hits
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

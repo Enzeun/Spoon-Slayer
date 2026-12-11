@@ -342,7 +342,10 @@ MonoBehaviour:
         Source: 0
         Sfx: {fileID: 0}
         AudioResourceToPlay: {fileID: 0}
-        RandomSfx: []
+        RandomSfx:
+        - {fileID: 8300000, guid: 02ae3f314ec63714f9f2fdc70d4502b6, type: 3}
+        - {fileID: 8300000, guid: b5ac4348c34c7a94bb88e7b87f803999, type: 3}
+        - {fileID: 8300000, guid: 2617317303e46bc4c9a0923e22f63881, type: 3}
         SequentialOrder: 0
         SequentialOrderHoldLast: 0
         SequentialOrderHoldCooldownDuration: 2
@@ -1187,7 +1190,7 @@ MonoBehaviour:
         Owner: {fileID: 8940626889534361600}
         DebugActive: 0
         Source: 0
-        Sfx: {fileID: 0}
+        Sfx: {fileID: 8300000, guid: 1ed8fb76fc64e4e46847348138782234, type: 3}
         AudioResourceToPlay: {fileID: 0}
         RandomSfx: []
         SequentialOrder: 0
@@ -1588,7 +1591,10 @@ MonoBehaviour:
         Source: 0
         Sfx: {fileID: 0}
         AudioResourceToPlay: {fileID: 0}
-        RandomSfx: []
+        RandomSfx:
+        - {fileID: 8300000, guid: 3d8f480d252db9449b2f978284506f8e, type: 3}
+        - {fileID: 8300000, guid: 79e6e1370ee1ca747b469e68d0dcb0fe, type: 3}
+        - {fileID: 8300000, guid: b796f7e3b1a4d7344b7ee8d6c077a68f, type: 3}
         SequentialOrder: 0
         SequentialOrderHoldLast: 0
         SequentialOrderHoldCooldownDuration: 2
@@ -2136,7 +2142,10 @@ MonoBehaviour:
         Source: 0
         Sfx: {fileID: 0}
         AudioResourceToPlay: {fileID: 0}
-        RandomSfx: []
+        RandomSfx:
+        - {fileID: 8300000, guid: 3085033eb809448c1aa04c41f2b036ae, type: 3}
+        - {fileID: 8300000, guid: 348918b2235c34282b0f14614e2cfe1a, type: 3}
+        - {fileID: 8300000, guid: 2598657f7deb74cb2a6b901c300996e2, type: 3}
         SequentialOrder: 0
         SequentialOrderHoldLast: 0
         SequentialOrderHoldCooldownDuration: 2
@@ -2688,7 +2697,11 @@ MonoBehaviour:
         Source: 0
         Sfx: {fileID: 0}
         AudioResourceToPlay: {fileID: 0}
-        RandomSfx: []
+        RandomSfx:
+        - {fileID: 8300000, guid: 37670623b2aa89a4589af3d795088c80, type: 3}
+        - {fileID: 8300000, guid: 6857c17d0b39a594298d2c0ebc09f389, type: 3}
+        - {fileID: 8300000, guid: 9ac9e455e130968459fc7ff35a33428c, type: 3}
+        - {fileID: 8300000, guid: f325d26adff89d64cb93f78147635cf7, type: 3}
         SequentialOrder: 0
         SequentialOrderHoldLast: 0
         SequentialOrderHoldCooldownDuration: 2
@@ -3269,7 +3282,10 @@ MonoBehaviour:
         Source: 0
         Sfx: {fileID: 0}
         AudioResourceToPlay: {fileID: 0}
-        RandomSfx: []
+        RandomSfx:
+        - {fileID: 8300000, guid: a4be7ce821c09684fbbf4b5c4ae587a8, type: 3}
+        - {fileID: 8300000, guid: 03f25ec4d6a3e7748a5cd5f28641f9a9, type: 3}
+        - {fileID: 8300000, guid: d2bca8ed57d36f74da1269e5c60ba549, type: 3}
         SequentialOrder: 0
         SequentialOrderHoldLast: 0
         SequentialOrderHoldCooldownDuration: 2
@@ -4008,7 +4024,7 @@ MonoBehaviour:
         Owner: {fileID: 8107992121026758255}
         DebugActive: 0
         Source: 0
-        Sfx: {fileID: 0}
+        Sfx: {fileID: 8300000, guid: 8a21af710ff0c8d4f985e9d34b5b8377, type: 3}
         AudioResourceToPlay: {fileID: 0}
         RandomSfx: []
         SequentialOrder: 0

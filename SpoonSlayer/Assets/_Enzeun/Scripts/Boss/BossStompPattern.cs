@@ -415,6 +415,13 @@ namespace Enzeun.Runtime
         [Rpc(SendTo.Everyone)]
         private void BlameRpc(ulong[] failedClientIds)
         {
+            // 결과 화면 "오늘의 범인" 기록: 내 플레이어가 지목됐으면 내가 센다.
+            PlayerCombatant local = PlayerCombatant.Local;
+            if (local != null && local.Network != null && Array.IndexOf(failedClientIds, local.Network.OwnerClientId) >= 0)
+            {
+                local.Network.IncreaseBlamedCount();
+            }
+
             ParryBlamed?.Invoke(failedClientIds);
         }
 

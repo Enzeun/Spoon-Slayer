@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Enzeun.SO;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -103,6 +104,7 @@ namespace Enzeun.Runtime
             _upgradeButton.gameObject.SetActive(canUpgrade);
             _waitingForHost.SetActive(!canRestart);
 
+            ShowAwards();
             _root.SetActive(true);
         }
 
@@ -120,6 +122,95 @@ namespace Enzeun.Runtime
         {
             target.StringReference.Arguments = args;
             target.RefreshString();
+        }
+
+        #endregion
+
+        #region Awards
+
+        private enum AwardType
+        {
+            Normal,
+            Blamed,
+            Flung,
+            Hits,
+        }
+
+        [BoxGroup("오늘의 범인"), SerializeField, Required, LabelText("제목 오브젝트")]
+        private GameObject _awardsTitle;
+
+        [BoxGroup("오늘의 범인"), SerializeField, Required, LabelText("범인상 {0}=이름 {1}=횟수")]
+        private LocalizeStringEvent _blamedAward;
+
+        [BoxGroup("오늘의 범인"), SerializeField, Required, LabelText("비행상 {0}=이름 {1}=횟수")]
+        private LocalizeStringEvent _flungAward;
+
+        [BoxGroup("오늘의 범인"), SerializeField, Required, LabelText("숟가락상 {0}=이름 {1}=횟수")]
+        private LocalizeStringEvent _hitsAward;
+
+        /// <summary>
+        /// 범인(지목 횟수)·비행(날아간 횟수)·숟가락(타격 횟수) 1등을 보인다. 공동 1등은 이름을 이어 쓰고, 아무도 0이면 그 줄을 숨긴다.
+        /// </summary>
+        private void ShowAwards()
+        {
+            bool anyShown = false;
+            anyShown |= ShowAward(_blamedAward, AwardType.Blamed);
+            anyShown |= ShowAward(_flungAward, AwardType.Flung);
+            anyShown |= ShowAward(_hitsAward, AwardType.Hits);
+            _awardsTitle.SetActive(anyShown);
+        }
+
+        private bool ShowAward(LocalizeStringEvent line, AwardType type)
+        {
+            int best = 0;
+            List<string> names = new List<string>();
+            IReadOnlyList<PlayerCombatant> players = PlayerCombatant.All;
+            for (int i = 0; i < players.Count; i++)
+            {
+                PlayerNetwork network = players[i].Network;
+                if (network == null || !network.IsSpawned)
+                {
+                    continue;
+                }
+
+                int value = GetStat(network, type);
+                if (value > best)
+                {
+                    best = value;
+                    names.Clear();
+                    names.Add(network.DisplayName);
+                }
+                else if (value == best && value > 0)
+                {
+                    names.Add(network.DisplayName);
+                }
+            }
+
+            if (best <= 0)
+            {
+                line.gameObject.SetActive(false);
+                return false;
+            }
+
+            // Smart String 인자를 넣은 뒤에 켠다(인자 없이 켜지면 서식 에러).
+            SetArguments(line, string.Join(", ", names), best);
+            line.gameObject.SetActive(true);
+            return true;
+        }
+
+        private static int GetStat(PlayerNetwork network, AwardType type)
+        {
+            switch (type)
+            {
+                case AwardType.Blamed:
+                    return network.BlamedCount;
+                case AwardType.Flung:
+                    return network.FlungCount;
+                case AwardType.Hits:
+                    return network.HitCount;
+                default:
+                    return 0;
+            }
         }
 
         #endregion
