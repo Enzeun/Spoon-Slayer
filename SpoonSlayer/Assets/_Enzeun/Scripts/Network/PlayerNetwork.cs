@@ -1,0 +1,215 @@
+using Sirenix.OdinInspector;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace Enzeun.Runtime
+{
+    /// <summary>
+    /// 플레이어 네트워크 창구. 호스트 권한 구조지만 내 몸에 관한 것은 내 컴퓨터가 정한다(CLAUDE.md 멀티플레이 규칙).
+    /// - 이동: NetworkTransform(주인 권한)이 위치·좌우 회전을 보낸다.
+    /// - 체력·다운: 주인이 NetworkVariable에 쓰고, 다른 사람은 받아서 보여 준다.
+    /// - 날아가기: 주인이 시작 위치·속도를 보내면 다른 사람 화면에서도 같은 궤적으로 래그돌이 날아간다. 골반 위치만 가끔 맞춘다.
+    /// - 부활 타격: 동료 화면에서 내 래그돌을 때리면 나(주인)에게 알려 준다.
+    /// 다른 사람의 플레이어는 입력·카메라·1인칭 손을 끄고, 대신 몸(임시 캡슐)을 보인다.
+    /// </summary>
+    public class PlayerNetwork : NetworkBehaviour
+    {
+        #region Ownership
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("전투 창구")]
+        private PlayerCombatant _combatant;
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("입력 (프리팹에서 꺼 둠)")]
+        private PlayerInputReader _input;
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("이동 충돌체")]
+        private CharacterController _controller;
+
+        [BoxGroup("참조"), SerializeField, LabelText("내 것일 때만 켤 동작")]
+        private Behaviour[] _localOnlyBehaviours;
+
+        [BoxGroup("참조"), SerializeField, LabelText("내 것일 때만 보일 오브젝트 (1인칭 카메라·손)")]
+        private GameObject[] _localOnlyObjects;
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("다른 사람에게 보일 몸")]
+        private GameObject _remoteBody;
+
+        public override void OnNetworkSpawn()
+        {
+            _combatant.MarkOwnership(IsOwner);
+            _combatant.Ragdoll.FlungChanged += OnFlungChanged;
+
+            if (IsOwner)
+            {
+                SetupLocal();
+            }
+            else
+            {
+                SetupRemote();
+            }
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            _combatant.Ragdoll.FlungChanged -= OnFlungChanged;
+            _combatant.Health.HpChanged -= OnLocalHpChanged;
+            _combatant.Health.DownChanged -= OnLocalDownChanged;
+            _hp.OnValueChanged -= OnRemoteHealthChanged;
+            _isDown.OnValueChanged -= OnRemoteDownChanged;
+        }
+
+        private void SetupLocal()
+        {
+            _remoteBody.SetActive(false);
+            _input.enabled = true;
+
+            _hp.Value = _combatant.Health.Hp;
+            _isDown.Value = _combatant.Health.IsDown;
+            _combatant.Health.HpChanged += OnLocalHpChanged;
+            _combatant.Health.DownChanged += OnLocalDownChanged;
+        }
+
+        private void SetupRemote()
+        {
+            // 입력은 프리팹에서 꺼져 있다. 켰다 끄면 OnDisable이 내 커서 잠금을 풀어 버리므로 건드리지 않는다.
+            _controller.enabled = false;
+            for (int i = 0; i < _localOnlyBehaviours.Length; i++)
+            {
+                if (_localOnlyBehaviours[i] != null)
+                {
+                    _localOnlyBehaviours[i].enabled = false;
+                }
+            }
+
+            for (int i = 0; i < _localOnlyObjects.Length; i++)
+            {
+                if (_localOnlyObjects[i] != null)
+                {
+                    _localOnlyObjects[i].SetActive(false);
+                }
+            }
+
+            _remoteBody.SetActive(!_combatant.Ragdoll.IsFlung);
+            _hp.OnValueChanged += OnRemoteHealthChanged;
+            _isDown.OnValueChanged += OnRemoteDownChanged;
+            _combatant.Health.ApplyRemoteState(_hp.Value, _isDown.Value);
+        }
+
+        #endregion
+
+        #region Health
+
+        private readonly NetworkVariable<int> _hp = new NetworkVariable<int>(
+            100, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        private readonly NetworkVariable<bool> _isDown = new NetworkVariable<bool>(
+            false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        private void OnLocalHpChanged(int prev, int next)
+        {
+            _hp.Value = next;
+        }
+
+        private void OnLocalDownChanged(bool prev, bool next)
+        {
+            _isDown.Value = next;
+        }
+
+        private void OnRemoteHealthChanged(int prev, int next)
+        {
+            _combatant.Health.ApplyRemoteState(next, _isDown.Value);
+        }
+
+        private void OnRemoteDownChanged(bool prev, bool next)
+        {
+            _combatant.Health.ApplyRemoteState(_hp.Value, next);
+        }
+
+        #endregion
+
+        #region Fling
+
+        [BoxGroup("날아가기 동기화"), SerializeField, LabelText("골반 위치 보내는 간격(초)"), MinValue(0.05f)]
+        private float _pelvisSendInterval = 0.2f;
+
+        [BoxGroup("날아가기 동기화"), SerializeField, LabelText("이만큼 벌어지면 맞춤(m)"), MinValue(0f)]
+        private float _pelvisSnapDistance = 2f;
+
+        private float _nextPelvisSendTime;
+
+        private void Update()
+        {
+            if (!IsSpawned || !IsOwner || !_combatant.Ragdoll.IsFlung)
+            {
+                return;
+            }
+
+            RagdollBody body = _combatant.Ragdoll.CurrentBody;
+            if (body == null || Time.time < _nextPelvisSendTime)
+            {
+                return;
+            }
+
+            _nextPelvisSendTime = Time.time + _pelvisSendInterval;
+            PelvisRpc(body.Pelvis.position);
+        }
+
+        private void OnFlungChanged(bool prev, bool next)
+        {
+            if (!IsOwner)
+            {
+                // 다른 사람의 플레이어: 래그돌이 떠 있는 동안 캡슐 몸을 숨긴다.
+                _remoteBody.SetActive(!next);
+                return;
+            }
+
+            if (next)
+            {
+                _nextPelvisSendTime = Time.time + _pelvisSendInterval;
+                FlingRpc(_combatant.Ragdoll.LastFlingStart, _combatant.Ragdoll.LastFlingVelocity);
+            }
+            else
+            {
+                RecoverRpc();
+            }
+        }
+
+        [Rpc(SendTo.NotOwner)]
+        private void FlingRpc(Vector3 start, Vector3 velocity)
+        {
+            _combatant.Ragdoll.FlingRemote(_combatant, start, velocity);
+        }
+
+        [Rpc(SendTo.NotOwner, Delivery = RpcDelivery.Unreliable)]
+        private void PelvisRpc(Vector3 pelvisPosition)
+        {
+            _combatant.Ragdoll.CorrectRemotePelvis(pelvisPosition, _pelvisSnapDistance);
+        }
+
+        [Rpc(SendTo.NotOwner)]
+        private void RecoverRpc()
+        {
+            _combatant.Ragdoll.RecoverRemote();
+        }
+
+        #endregion
+
+        #region Revive
+
+        /// <summary>
+        /// 내 화면에서 쓰러진 동료(이 플레이어)의 래그돌을 때렸다. 주인에게 알린다.
+        /// </summary>
+        public void RequestReviveHit()
+        {
+            ReviveHitRpc();
+        }
+
+        [Rpc(SendTo.Owner)]
+        private void ReviveHitRpc()
+        {
+            _combatant.ReceiveReviveHit();
+        }
+
+        #endregion
+    }
+}

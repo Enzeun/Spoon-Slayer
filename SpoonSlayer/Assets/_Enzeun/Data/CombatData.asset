@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Enzeun.SO.CombatData
   _maxHitsPerSecond: 10
   _hitRange: 2.5
-  _parryWindow: 0.35
+  _parryWindow: 0.6
   _parryFailDamage: 10
   _knockbackForce: 25
   _groggyDuration: 4

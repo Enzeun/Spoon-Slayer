@@ -10,7 +10,7 @@ namespace Enzeun.Runtime
     /// <summary>
     /// 전투 HUD. 글자는 모두 Localize String Event로 띄우고, 숫자만 Smart String 인자로 넘긴다.
     /// GDD 원문 규칙(제안): 체력 바 옆에 "남은 숟가락질 약 N회"를 같이 보여 준다. 숫자가 절망적으로 클수록 웃기다.
-    /// 지금은 씬에 있는 플레이어 한 명을 직접 연결한다. 2주차에는 내 플레이어가 생길 때 연결한다.
+    /// 내 플레이어는 네트워크로 생성되므로, <see cref="PlayerCombatant.LocalChanged"/>를 보고 생길 때 연결한다.
     /// </summary>
     public class HudView : MonoBehaviour
     {
@@ -19,30 +19,22 @@ namespace Enzeun.Runtime
         [BoxGroup("대상"), SerializeField, Required, LabelText("보스")]
         private BossController _boss;
 
-        [BoxGroup("대상"), SerializeField, Required, LabelText("내 플레이어")]
-        private PlayerCombatant _player;
-
-        [BoxGroup("대상"), SerializeField, Required, LabelText("내 숟가락")]
-        private PlayerSpoon _spoon;
-
-        [BoxGroup("대상"), SerializeField, Required, LabelText("내 공격")]
-        private SpoonAttack _attack;
-
         [BoxGroup("대상"), SerializeField, Required, LabelText("판")]
         private MatchManager _match;
+
+        [ShowInInspector, ReadOnly, LabelText("연결된 내 플레이어")]
+        private PlayerCombatant _player;
+
+        private bool _isStarted;
 
         private void OnEnable()
         {
             _boss.HpChanged += OnBossHpChanged;
             _boss.TotalHitsChanged += OnTotalHitsChanged;
             _boss.StateChanged += OnBossStateChanged;
-            _player.Health.HpChanged += OnPlayerHpChanged;
-            _player.Health.DownChanged += OnPlayerDownChanged;
-            _player.ParrySuccessCountChanged += OnParrySuccessCountChanged;
-            _player.ReviveProgressChanged += OnReviveProgressChanged;
-            _spoon.MaterialChanged += OnSpoonMaterialChanged;
-            _attack.HitCountChanged += OnMyHitCountChanged;
             _match.StateChanged += OnMatchStateChanged;
+            PlayerCombatant.LocalChanged += OnLocalPlayerChanged;
+            BindPlayer(PlayerCombatant.Local);
         }
 
         private void OnDisable()
@@ -50,25 +42,71 @@ namespace Enzeun.Runtime
             _boss.HpChanged -= OnBossHpChanged;
             _boss.TotalHitsChanged -= OnTotalHitsChanged;
             _boss.StateChanged -= OnBossStateChanged;
-            _player.Health.HpChanged -= OnPlayerHpChanged;
-            _player.Health.DownChanged -= OnPlayerDownChanged;
-            _player.ParrySuccessCountChanged -= OnParrySuccessCountChanged;
-            _player.ReviveProgressChanged -= OnReviveProgressChanged;
-            _spoon.MaterialChanged -= OnSpoonMaterialChanged;
-            _attack.HitCountChanged -= OnMyHitCountChanged;
             _match.StateChanged -= OnMatchStateChanged;
+            PlayerCombatant.LocalChanged -= OnLocalPlayerChanged;
+            BindPlayer(null);
         }
 
         private void Start()
         {
             // 다른 컴포넌트의 Awake 초기화가 끝난 뒤 현재 값으로 한 번 그린다.
+            _isStarted = true;
             _bossName.StringReference = _boss.Data.DisplayName;
+            RefreshAll();
+            _popupGroup.alpha = 0f;
+        }
+
+        private void OnLocalPlayerChanged(PlayerCombatant prev, PlayerCombatant next)
+        {
+            BindPlayer(next);
+        }
+
+        /// <summary>
+        /// 내 플레이어 이벤트를 옮겨 단다. 이전 플레이어 구독은 반드시 풀어 대칭을 맞춘다.
+        /// </summary>
+        private void BindPlayer(PlayerCombatant next)
+        {
+            if (_player == next)
+            {
+                return;
+            }
+
+            if (_player != null)
+            {
+                _player.Health.HpChanged -= OnPlayerHpChanged;
+                _player.Health.DownChanged -= OnPlayerDownChanged;
+                _player.ParrySuccessCountChanged -= OnParrySuccessCountChanged;
+                _player.ReviveProgressChanged -= OnReviveProgressChanged;
+                _player.Spoon.MaterialChanged -= OnSpoonMaterialChanged;
+                _player.Attack.HitCountChanged -= OnMyHitCountChanged;
+            }
+
+            _player = next;
+
+            if (_player != null)
+            {
+                _player.Health.HpChanged += OnPlayerHpChanged;
+                _player.Health.DownChanged += OnPlayerDownChanged;
+                _player.ParrySuccessCountChanged += OnParrySuccessCountChanged;
+                _player.ReviveProgressChanged += OnReviveProgressChanged;
+                _player.Spoon.MaterialChanged += OnSpoonMaterialChanged;
+                _player.Attack.HitCountChanged += OnMyHitCountChanged;
+            }
+
+            // Start 전에는 Localize 컴포넌트가 준비되지 않았을 수 있어 Start에서 한 번에 그린다.
+            if (_isStarted)
+            {
+                RefreshAll();
+            }
+        }
+
+        private void RefreshAll()
+        {
             RefreshBoss();
             RefreshTotalHits();
             RefreshPlayerHp();
             RefreshMyHits();
             RefreshSpoon();
-            _popupGroup.alpha = 0f;
         }
 
         private void OnBossHpChanged(int prev, int next)
@@ -127,7 +165,13 @@ namespace Enzeun.Runtime
             _bossHpFill.fillAmount = (float)_boss.Hp / _boss.MaxHp;
 
             // 남은 체력을 지금 내 숟가락 1타 데미지로 나눈 값. 그로기·약점 배율은 넣지 않는다.
-            int damage = Mathf.Max(1, _spoon.Damage);
+            // 내 플레이어가 아직 없으면 1로 센다.
+            int damage = 1;
+            if (_player != null)
+            {
+                damage = Mathf.Max(1, _player.Spoon.Damage);
+            }
+
             int remaining = Mathf.CeilToInt((float)_boss.Hp / damage);
             SetArgument(_remainingHits, remaining);
         }
@@ -155,18 +199,35 @@ namespace Enzeun.Runtime
 
         private void RefreshPlayerHp()
         {
+            if (_player == null)
+            {
+                _playerHpFill.fillAmount = 1f;
+                return;
+            }
+
             _playerHpFill.fillAmount = (float)_player.Health.Hp / _player.Health.MaxHp;
         }
 
         private void RefreshMyHits()
         {
-            SetArgument(_myHits, _attack.HitCount);
+            int hits = 0;
+            if (_player != null)
+            {
+                hits = _player.Attack.HitCount;
+            }
+
+            SetArgument(_myHits, hits);
         }
 
         private void RefreshSpoon()
         {
+            if (_player == null)
+            {
+                return;
+            }
+
             // SpoonMaterial은 None=0, Dirt=1부터라 1을 뺀 값이 키 순서다.
-            int index = (int)_spoon.Material - 1;
+            int index = (int)_player.Spoon.Material - 1;
             if (index < 0 || index >= _spoonNameKeys.Length)
             {
                 return;

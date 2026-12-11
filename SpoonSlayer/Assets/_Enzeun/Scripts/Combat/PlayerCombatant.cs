@@ -10,7 +10,8 @@ namespace Enzeun.Runtime
     /// <summary>
     /// 보스 공격을 받는 플레이어 창구. 보스는 이 목록(<see cref="All"/>)만 보고 플레이어를 찾는다.
     /// 패링 판정과 날아가기는 플레이어 자신이 처리한다(내 화면에서 즉시). 보스는 결과만 받는다.
-    /// 2주차에는 보스가 "충돌 시각"을 RPC로 보내고, 각 클라이언트가 여기서 판정한 결과를 돌려보낸다.
+    /// 멀티플레이: 보스가 "충돌 시각"을 RPC로 보내고, 각자 자기 플레이어(<see cref="Local"/>)만 판정해 결과를 돌려보낸다.
+    /// 다른 사람의 플레이어(<see cref="IsLocal"/> false)는 체력·날아가기를 네트워크에서 받아 보여 주기만 한다.
     /// </summary>
     public class PlayerCombatant : MonoBehaviour
     {
@@ -18,8 +19,18 @@ namespace Enzeun.Runtime
 
         private static readonly List<PlayerCombatant> Registered = new List<PlayerCombatant>();
 
-        /// <summary>지금 켜져 있는 모든 플레이어.</summary>
+        /// <summary>지금 켜져 있는 모든 플레이어(내 것과 다른 사람 것 모두).</summary>
         public static IReadOnlyList<PlayerCombatant> All => Registered;
+
+        /// <summary>내 플레이어. 아직 생기지 않았으면 null.</summary>
+        public static PlayerCombatant Local { get; private set; }
+
+        /// <summary>내 플레이어가 바뀔 때만 발생한다(이전, 다음). HUD가 이걸 보고 연결한다.</summary>
+        public static event Action<PlayerCombatant, PlayerCombatant> LocalChanged;
+
+        /// <summary>내 플레이어인지. 다른 사람의 플레이어면 판정·입력을 하지 않는다.</summary>
+        [ShowInInspector, ReadOnly, LabelText("내 플레이어")]
+        public bool IsLocal { get; private set; } = true;
 
         private void OnEnable()
         {
@@ -32,6 +43,38 @@ namespace Enzeun.Runtime
         private void OnDisable()
         {
             Registered.Remove(this);
+            if (Local == this)
+            {
+                SetLocal(null);
+            }
+        }
+
+        /// <summary>
+        /// 네트워크 생성 시 누구 것인지 정한다(<see cref="PlayerNetwork"/>가 부른다).
+        /// </summary>
+        public void MarkOwnership(bool isLocal)
+        {
+            IsLocal = isLocal;
+            if (isLocal)
+            {
+                SetLocal(this);
+            }
+            else if (Local == this)
+            {
+                SetLocal(null);
+            }
+        }
+
+        private static void SetLocal(PlayerCombatant next)
+        {
+            if (Local == next)
+            {
+                return;
+            }
+
+            PlayerCombatant prev = Local;
+            Local = next;
+            LocalChanged?.Invoke(prev, next);
         }
 
         /// <summary>
@@ -41,6 +84,8 @@ namespace Enzeun.Runtime
         private static void ResetRegistry()
         {
             Registered.Clear();
+            Local = null;
+            LocalChanged = null;
         }
 
         #endregion
@@ -62,6 +107,15 @@ namespace Enzeun.Runtime
         [BoxGroup("참조"), SerializeField, Required, LabelText("래그돌")]
         private PlayerRagdoll _ragdoll;
 
+        [BoxGroup("참조"), SerializeField, Required, LabelText("숟가락")]
+        private PlayerSpoon _spoon;
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("공격")]
+        private SpoonAttack _attack;
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("네트워크")]
+        private PlayerNetwork _network;
+
         [BoxGroup("참조"), SerializeField, LabelText("패링 성공 피드백 (Feel)")]
         private MMF_Player _parryFeedbacks;
 
@@ -79,9 +133,12 @@ namespace Enzeun.Runtime
 
         public PlayerHealth Health => _health;
         public PlayerRagdoll Ragdoll => _ragdoll;
+        public PlayerSpoon Spoon => _spoon;
+        public SpoonAttack Attack => _attack;
+        public PlayerNetwork Network => _network;
 
-        /// <summary>발 구르기 판정 대상인지. 이미 날아가는 중이거나 다운이면 빠진다.</summary>
-        public bool CanReceiveStomp => isActiveAndEnabled && !_health.IsDown && !_ragdoll.IsFlung;
+        /// <summary>발 구르기 판정 대상인지. 내 플레이어만, 이미 날아가는 중이거나 다운이면 빠진다.</summary>
+        public bool CanReceiveStomp => IsLocal && isActiveAndEnabled && !_health.IsDown && !_ragdoll.IsFlung;
 
         /// <summary>
         /// 발 구르기 결과를 처리하고 패링 성공 여부를 돌려준다.
@@ -90,9 +147,10 @@ namespace Enzeun.Runtime
         /// <param name="impactCenter">발이 떨어진 곳.</param>
         /// <param name="impactTime">발이 땅에 닿은 시각(Time.time).</param>
         /// <param name="isUnderFoot">발에 깔렸는지. 깔리면 패링해도 날아간다(임시 규칙).</param>
-        public bool ResolveStomp(Vector3 impactCenter, float impactTime, bool isUnderFoot)
+        /// <param name="isParryable">패링할 수 있는 공격인지. 회피 공격(false)은 범위 안이면 무조건 날아간다.</param>
+        public bool ResolveStomp(Vector3 impactCenter, float impactTime, bool isUnderFoot, bool isParryable)
         {
-            bool isParried = !isUnderFoot && _parry.IsParrySuccess(impactTime);
+            bool isParried = isParryable && !isUnderFoot && _parry.IsParrySuccess(impactTime);
             if (isParried)
             {
                 SetParrySuccessCount(ParrySuccessCount + 1);
@@ -161,6 +219,32 @@ namespace Enzeun.Runtime
             SetReviveProgress(ReviveProgress + 1);
             if (ReviveProgress >= _playerData.ReviveHits)
             {
+                SetReviveProgress(0);
+                _health.Revive();
+            }
+        }
+
+        /// <summary>
+        /// 혼자 플레이 중이고 자동 부활이 켜져 있는지. 이때는 다운돼도 패배하지 않는다.
+        /// </summary>
+        public bool UsesSoloAutoRevive => Registered.Count == 1 && _playerData.SoloAutoReviveDelay > 0f;
+
+        [ShowInInspector, ReadOnly, LabelText("다운 경과(초)")]
+        public float DownElapsed { get; private set; }
+
+        private void Update()
+        {
+            // 다른 사람의 체력은 그 사람 컴퓨터가 정한다. 여기서는 내 플레이어만 처리한다.
+            if (!IsLocal || !_health.IsDown)
+            {
+                DownElapsed = 0f;
+                return;
+            }
+
+            DownElapsed += Time.deltaTime;
+            if (UsesSoloAutoRevive && DownElapsed >= _playerData.SoloAutoReviveDelay)
+            {
+                DownElapsed = 0f;
                 SetReviveProgress(0);
                 _health.Revive();
             }

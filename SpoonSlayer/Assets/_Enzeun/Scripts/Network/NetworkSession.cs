@@ -1,0 +1,408 @@
+using System;
+using Cysharp.Threading.Tasks;
+using Netcode.Transports.Facepunch;
+using Sirenix.OdinInspector;
+using Steamworks;
+using Steamworks.Data;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+// Facepunch Transport에도 ReadOnly 속성이 있어 Odin 것을 쓰도록 정한다.
+using ReadOnlyAttribute = Sirenix.OdinInspector.ReadOnlyAttribute;
+
+namespace Enzeun.Runtime
+{
+    /// <summary>
+    /// 접속 상태. 0번은 런타임 상태 규칙에 따라 Normal(접속 안 함).
+    /// </summary>
+    public enum SessionState
+    {
+        Normal = 0,
+        Connecting = 1,
+        InGame = 2,
+        Failed = 3,
+    }
+
+    /// <summary>
+    /// 접속 관리. NetworkManager와 같은 오브젝트에 붙어 씬이 바뀌어도 남는다.
+    /// 멀티플레이 결정(2026-12-10): NGO + Steam P2P(Facepunch Transport), 호스트 권한.
+    /// 개발 중에는 Unity Transport로 같은 PC에서 테스트한다(Multiplayer Play Mode).
+    /// - Steam: 호스트가 친구 전용 로비를 만들고, Steam 초대(F1 또는 Shift+Tab)로 친구를 부른다.
+    ///   친구가 초대를 수락하면 로비 주인의 Steam ID로 접속한다.
+    /// - 프로토타입은 Valve 테스트 앱 ID 480(Spacewar)을 쓴다. 정식 앱 ID가 나오면 인스펙터 값만 바꾼다.
+    /// 호스트가 나가거나 연결이 끊기면 첫 화면(빌드 0번 씬)으로 돌아간다.
+    /// </summary>
+    public class NetworkSession : MonoBehaviour
+    {
+        #region Session
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("네트워크 매니저")]
+        private NetworkManager _networkManager;
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("Unity Transport (같은 PC 테스트)")]
+        private UnityTransport _unityTransport;
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("Facepunch Transport (Steam)")]
+        private FacepunchTransport _steamTransport;
+
+        [BoxGroup("설정"), SerializeField, LabelText("전투 씬 이름")]
+        private string _combatSceneName = "Prototype_Combat";
+
+        [BoxGroup("설정"), SerializeField, LabelText("Steam 앱 ID (480 = 테스트용 Spacewar)")]
+        [Tooltip("Facepunch Transport 인스펙터의 Steam App Id와 같아야 한다.")]
+        private uint _steamAppId = 480;
+
+        [BoxGroup("설정"), SerializeField, LabelText("최대 인원"), Range(1, 4)]
+        private int _maxPlayers = 4;
+
+        [BoxGroup("설정"), SerializeField, LabelText("같은 PC 테스트 포트")]
+        private ushort _localPort = 7777;
+
+        /// <summary>지금 쓰는 세션. 첫 화면에서 만들어지고 씬이 바뀌어도 남는다.</summary>
+        public static NetworkSession Instance { get; private set; }
+
+        /// <summary>접속 상태가 바뀔 때만 발생한다(이전, 다음).</summary>
+        public event Action<SessionState, SessionState> StateChanged;
+
+        [ShowInInspector, ReadOnly, LabelText("접속 상태")]
+        public SessionState State { get; private set; }
+
+        [ShowInInspector, ReadOnly, LabelText("Steam 사용 가능")]
+        public bool IsSteamReady { get; private set; }
+
+        /// <summary>Steam 로비 안에 있는지. 있으면 친구 초대를 열 수 있다.</summary>
+        public bool HasLobby => _lobby.HasValue;
+
+        private Lobby? _lobby;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                // 첫 화면으로 돌아왔을 때 이전 세션이 남아 있으면 새로 만든 쪽을 지운다.
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+            State = SessionState.Normal;
+        }
+
+        private void Start()
+        {
+            InitSteam();
+            _networkManager.OnClientDisconnectCallback += OnClientDisconnect;
+            _networkManager.OnTransportFailure += OnTransportFailure;
+            HandleCommandLine();
+        }
+
+        /// <summary>
+        /// 테스트용 실행 인자. 빌드를 두 개 띄워 같은 PC에서 접속해 볼 때 쓴다.
+        /// -localhost: 같은 PC 호스트로 바로 시작, -localjoin: 같은 PC 참가로 바로 시작.
+        /// </summary>
+        private void HandleCommandLine()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length; i++)
+            {
+                if (args[i] == "-localhost")
+                {
+                    StartLocalHost();
+                    return;
+                }
+
+                if (args[i] == "-localjoin")
+                {
+                    JoinLocal();
+                    return;
+                }
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance != this)
+            {
+                return;
+            }
+
+            Instance = null;
+            if (_networkManager != null)
+            {
+                _networkManager.OnClientDisconnectCallback -= OnClientDisconnect;
+                _networkManager.OnTransportFailure -= OnTransportFailure;
+            }
+
+            UnsubscribeSteam();
+        }
+
+        private void OnApplicationQuit()
+        {
+            LeaveLobby();
+            if (SteamClient.IsValid)
+            {
+                SteamClient.Shutdown();
+            }
+        }
+
+        private void Update()
+        {
+            // 접속 전에도 초대 수락 같은 Steam 콜백을 받아야 한다. 접속 중에는 Transport도 부르지만 두 번 불러도 괜찮다.
+            if (IsSteamReady && SteamClient.IsValid)
+            {
+                SteamClient.RunCallbacks();
+            }
+
+            // 친구 초대 단축키. 메뉴성 기능이라 전투 입력(PlayerIntent)을 거치지 않는다.
+            if (HasLobby && Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame)
+            {
+                OpenInviteOverlay();
+            }
+        }
+
+        private void SetState(SessionState next)
+        {
+            if (State == next)
+            {
+                return;
+            }
+
+            SessionState prev = State;
+            State = next;
+            StateChanged?.Invoke(prev, next);
+        }
+
+        #endregion
+
+        #region Local
+
+        /// <summary>혼자 하기. 내 PC 안에서만 호스트를 연다.</summary>
+        public void StartSolo()
+        {
+            StartLocalHost();
+        }
+
+        /// <summary>같은 PC 테스트용 호스트(Multiplayer Play Mode 가상 플레이어가 참가).</summary>
+        public void StartLocalHost()
+        {
+            if (State == SessionState.Connecting || State == SessionState.InGame)
+            {
+                return;
+            }
+
+            UseTransport(_unityTransport);
+            _unityTransport.SetConnectionData("127.0.0.1", _localPort);
+            StartHostAndLoad();
+        }
+
+        /// <summary>같은 PC 테스트용 참가.</summary>
+        public void JoinLocal()
+        {
+            if (State == SessionState.Connecting || State == SessionState.InGame)
+            {
+                return;
+            }
+
+            UseTransport(_unityTransport);
+            _unityTransport.SetConnectionData("127.0.0.1", _localPort);
+            StartClient();
+        }
+
+        private void UseTransport(NetworkTransport transport)
+        {
+            _networkManager.NetworkConfig.NetworkTransport = transport;
+        }
+
+        private void StartHostAndLoad()
+        {
+            SetState(SessionState.Connecting);
+            if (!_networkManager.StartHost())
+            {
+                SetState(SessionState.Failed);
+                return;
+            }
+
+            SetState(SessionState.InGame);
+            _networkManager.SceneManager.LoadScene(_combatSceneName, LoadSceneMode.Single);
+        }
+
+        private void StartClient()
+        {
+            SetState(SessionState.Connecting);
+            if (!_networkManager.StartClient())
+            {
+                SetState(SessionState.Failed);
+                return;
+            }
+
+            // 실제 접속 성공은 씬 동기화로 확인된다. 실패하면 끊김 콜백으로 첫 화면에 돌아간다.
+            SetState(SessionState.InGame);
+        }
+
+        #endregion
+
+        #region Steam
+
+        private bool _isSteamSubscribed;
+
+        private void InitSteam()
+        {
+            try
+            {
+                if (!SteamClient.IsValid)
+                {
+                    SteamClient.Init(_steamAppId, false);
+                }
+
+                IsSteamReady = SteamClient.IsValid;
+            }
+            catch (Exception e)
+            {
+                IsSteamReady = false;
+                Debug.LogWarning($"[NetworkSession] : Steam을 시작하지 못했다. Steam이 켜져 있는지 확인. {e.Message}");
+            }
+
+            if (IsSteamReady && !_isSteamSubscribed)
+            {
+                SteamFriends.OnGameLobbyJoinRequested += OnGameLobbyJoinRequested;
+                _isSteamSubscribed = true;
+            }
+        }
+
+        private void UnsubscribeSteam()
+        {
+            if (!_isSteamSubscribed)
+            {
+                return;
+            }
+
+            SteamFriends.OnGameLobbyJoinRequested -= OnGameLobbyJoinRequested;
+            _isSteamSubscribed = false;
+        }
+
+        /// <summary>Steam 방 만들기: 친구 전용 로비를 만들고 호스트로 시작한다.</summary>
+        public void StartSteamHost()
+        {
+            if (!IsSteamReady || State == SessionState.Connecting || State == SessionState.InGame)
+            {
+                return;
+            }
+
+            StartSteamHostAsync().Forget();
+        }
+
+        private async UniTaskVoid StartSteamHostAsync()
+        {
+            SetState(SessionState.Connecting);
+            Lobby? lobby = await SteamMatchmaking.CreateLobbyAsync(_maxPlayers);
+            if (!lobby.HasValue)
+            {
+                Debug.LogWarning("[NetworkSession] : Steam 로비를 만들지 못했다.");
+                SetState(SessionState.Failed);
+                return;
+            }
+
+            _lobby = lobby;
+            Lobby created = lobby.Value;
+            created.SetFriendsOnly();
+            created.SetJoinable(true);
+
+            UseTransport(_steamTransport);
+            SetState(SessionState.Normal);
+            StartHostAndLoad();
+        }
+
+        /// <summary>Steam 친구 초대 창을 연다. 로비가 있을 때만 된다.</summary>
+        public void OpenInviteOverlay()
+        {
+            if (!_lobby.HasValue)
+            {
+                return;
+            }
+
+            SteamFriends.OpenGameInviteOverlay(_lobby.Value.Id);
+        }
+
+        private void OnGameLobbyJoinRequested(Lobby lobby, SteamId friendId)
+        {
+            if (State == SessionState.Connecting || State == SessionState.InGame)
+            {
+                return;
+            }
+
+            JoinSteamAsync(lobby).Forget();
+        }
+
+        private async UniTaskVoid JoinSteamAsync(Lobby lobby)
+        {
+            SetState(SessionState.Connecting);
+            RoomEnter result = await lobby.Join();
+            if (result != RoomEnter.Success)
+            {
+                Debug.LogWarning($"[NetworkSession] : Steam 로비에 들어가지 못했다. {result}");
+                SetState(SessionState.Failed);
+                return;
+            }
+
+            _lobby = lobby;
+            _steamTransport.targetSteamId = lobby.Owner.Id;
+            UseTransport(_steamTransport);
+            SetState(SessionState.Normal);
+            StartClient();
+        }
+
+        private void LeaveLobby()
+        {
+            if (!_lobby.HasValue)
+            {
+                return;
+            }
+
+            _lobby.Value.Leave();
+            _lobby = null;
+        }
+
+        #endregion
+
+        #region Disconnect
+
+        private void OnClientDisconnect(ulong clientId)
+        {
+            // 호스트는 다른 사람이 나가도 계속한다. 내가 끊긴 경우(호스트가 나감 포함)만 첫 화면으로 간다.
+            if (_networkManager.IsServer && clientId != _networkManager.LocalClientId)
+            {
+                return;
+            }
+
+            ReturnToMenu();
+        }
+
+        private void OnTransportFailure()
+        {
+            ReturnToMenu();
+        }
+
+        /// <summary>
+        /// 접속을 끊고 첫 화면으로 돌아간다. NetworkManager는 씬이 바뀌어도 남으므로 지우고 첫 화면이 새로 만든다.
+        /// </summary>
+        public void ReturnToMenu()
+        {
+            LeaveLobby();
+            UnsubscribeSteam();
+            Time.timeScale = 1f;
+
+            if (_networkManager.IsListening)
+            {
+                _networkManager.Shutdown();
+            }
+
+            Instance = null;
+            Destroy(_networkManager.gameObject);
+            SceneManager.LoadScene(0);
+        }
+
+        #endregion
+    }
+}

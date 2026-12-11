@@ -37,12 +37,12 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 
 ## 진행 상황
 
-### 현재 저장소 상태 (2026-12-10 기준)
+### 현재 저장소 상태 (2026-12-11 기준)
 
 - **Unity 프로젝트는 저장소 루트가 아니라 `SpoonSlayer/` 하위 폴더다.** 이 파일의 `Assets/...` 경로는 모두 `SpoonSlayer/Assets/...`를 뜻한다. Unity 6000.3.30f1(6.3 LTS), Universal 3D(URP) 템플릿.
 - `_Enzeun` 뼈대 (2026-12-10):
   - `Data/`: 수치 SO 에셋 `CombatData`(타격·패링·그로기), `PlayerData`(체력·이동), `SpoonData`(재질별 데미지). 스크립트는 `Scripts/Combat|Player|Spoon/`, 네임스페이스 `Enzeun.SO`.
-  - `Scenes/Prototype_Combat.unity`: 빌드 씬 목록의 유일한 씬. 지금은 바닥(Plane)과 기본 카메라·조명뿐.
+  - `Scenes/Prototype_Combat.unity`: 전투 씬(빌드 1번). 첫 화면은 `Scenes/Bootstrap.unity`(빌드 0번).
   - `Localization/`: `LocalizationSettings`, 로케일 ko(프로젝트·시작 로케일)·en, String Table Collection `UI`·`Combat`·`Spoon`·`Boss`·`Dialogue`(키는 아직 없음).
   - `Assets/AddressableAssetsData/`는 Localization이 자동으로 만든 것이다. 옮기지 않는다.
 - 1인칭 이동 (2026-12-10):
@@ -50,15 +50,24 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
   - `PlayerInputReader`(입력 → `PlayerIntent`, 실행 순서 -100) → `PlayerLook`(-50, 몸 yaw·카메라 받침 pitch) → `PlayerMotor`(CharacterController 걷기·달리기·점프·중력). 동작 컴포넌트는 입력 장치를 직접 읽지 않는다.
   - `Prefabs/Player.prefab`을 프로토타입 씬에 배치. `TestGeometry`(상자, 30도 경사)는 감 잡기용 임시 지형이다.
   - 카메라: 씬의 Main Camera(CinemachineBrain) + 플레이어 안 `FirstPersonCamera`(CameraPivot에 하드락, 우선순위 10). `PlayerLook`이 회전을 계속 맡는다.
-  - 템플릿의 `Assets/InputSystem_Actions.inputactions`는 쓰지 않는다(지울지 미정).
+  - 템플릿 입력 에셋 `Assets/InputSystem_Actions.inputactions`는 지웠다(2026-12-11, 사용자 컨펌).
 - 1주차 전투 루프 (2026-12-10 밤, 커밋 `ab9f91a`). 자세한 판단·미검증 목록은 `Docs/작업메모_2026-12-10.md`.
   - 타격: `SpoonAttack`(연타 레이캐스트, 초당 상한, DamageNumbersPro, Feel) → `BossHitbox` → `BossController.RequestHit`(보스 체력은 여기서만 바뀜, 2주차 ServerRpc 자리).
-  - 보스: `RockGiant`(프리미티브, 히트박스 20개). `BossStompPattern`(발 들기 → 빛 전조 → 내려찍기 → 늦은 입력 허용 후 판정), `BossVisual`(무릎 꿇기·일어나기·쓰러짐, DOTween). 수치는 `Data/BossData_RockGiant`.
+  - 보스: `RockGiant`(프리미티브, 히트박스 20개). `BossStompPattern`(이름은 그대로지만 패턴 4종을 돌린다: 발 구르기·연속·엇박·회피. 내려찍기 1번 = `BossStrike`, 종류 = `BossAttackPattern`, `Boss/BossAttackTypes.cs`. 바닥 범위 원판 `RockGiant/AttackArea`. 테스트용 버튼 "다음 패턴 지정"), `BossVisual`(무릎 꿇기·일어나기·쓰러짐, DOTween). 수치는 `Data/BossData_RockGiant`.
   - 플레이어: `PlayerParry`(누른 시각만 기록) · `PlayerCombatant`(발 구르기 판정, 정적 목록 `All`) · `PlayerHealth`(다운·부활) · `PlayerRagdoll`(`Prefabs/PlayerRagdoll` 생성, `RagdollCamera` 우선순위 20).
   - 판: `Match`(`MatchManager` 승리·패배·재시작, 클로즈업 카메라 우선순위 30, 처치 슬로우, `MMTimeManager`). `UI`(`HudView`, `ResultView`, 결과 화면 루트는 꺼진 채 저장). 강화 재질은 `SpoonProgress`(정적, 실행 중만 유지).
   - 문구 키: `ui.hud.*`, `ui.result.*`, `combat.parry.success`, `combat.boss.groggy`, `combat.player.down`, `spoon.<재질>.name`, `boss.rockgiant.name|title`.
   - 레이어: 6 Player, 7 Ragdoll(서로 충돌 안 함).
-- 아직 없는 것: asmdef(지금은 Assembly-CSharp), 사운드, 멀티플레이 패키지(NGO는 2주차에 설치).
+- 멀티플레이 (2026-12-11). 자세한 흐름·미검증 목록은 `Docs/작업메모_2026-12-11.md`.
+  - 패키지: NGO 2.14.0, Unity Transport 2.7.5, Multiplayer Play Mode 2.0.2, Facepunch Transport(git, community contributions).
+  - 씬: `Scenes/Bootstrap.unity`(빌드 0번, NetworkManager + `NetworkSession` + 첫 화면 `ConnectionMenuView`) → `Prototype_Combat`(빌드 1번). 전투 씬을 바로 Play하면 `BootstrapGuard`가 첫 화면으로 보낸다.
+  - `NetworkSession`: 혼자 하기·같은 PC 호스트/참가(Unity Transport 127.0.0.1:7777)·Steam 방(친구 전용 로비, AppID 480, F1 초대, 초대 수락 시 자동 참가). 끊기면 NetworkManager를 지우고 0번 씬으로. 실행 인자 `-localhost`, `-localjoin`.
+  - 플레이어: `MatchManager`(호스트)가 접속자마다 `Player.prefab`을 `SpawnAsPlayerObject(destroyWithScene: true)`로 만든다. 다시 하기는 호스트만, 씬을 다시 불러 모두 새로 만든다. `PlayerNetwork`가 주인 판별(입력·1인칭 카메라·손은 주인만, 다른 사람에겐 `RemoteBody` 캡슐), 체력·다운 NetworkVariable(주인 쓰기), 날아가기 RPC(시작 위치·속도 + 골반 보정), 부활 타격 RPC. 이동은 NetworkTransform(주인 권한). `PlayerInputReader`는 프리팹에서 꺼져 있고 주인만 켠다.
+  - 보스: `BossController`(NetworkBehaviour) 체력·팀 타수·상태 NetworkVariable, 클라이언트는 `HitRpc(데미지)`. `BossStompPattern`은 호스트가 패턴과 내려찍기마다의 충돌 서버 시각을 `PlayAttackRpc(BossStrike[])`로 보내고, 각자 연출·자기 플레이어만 판정해 내려찍기마다 `ReportStrikeRpc`로 보고(한 번이라도 실패하면 실패), 호스트가 모아서 그로기(`KneelRpc`/`StandUpRpc`).
+  - UI: `HudView`·`ResultView`는 `PlayerCombatant.Local`/`LocalChanged`로 내 플레이어에 연결. 결과 화면은 클라이언트에게 "호스트를 기다리는 중". `InviteHintView`는 Steam 로비에 있을 때 "F1: 친구 초대".
+  - 네트워크 프리팹 목록은 NGO가 자동으로 만든 `Assets/DefaultNetworkPrefabs.asset`을 쓴다(NGO 관리 파일이라 `_Enzeun`으로 옮기지 않음).
+- 빌드: `D:\Git\Spoon-Slayer\Builds\SpoonSlayer_Proto\`(+ 같은 폴더 zip). `Builds/`는 git에서 빠진다.
+- 아직 없는 것: asmdef(지금은 Assembly-CSharp), 사운드, 로비 화면(GDD상 프로토타입 범위 밖).
 
 ### 미결정 (사용자 확인 필요)
 
@@ -66,9 +75,9 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 
 ### 다음 할 일
 
-1. 1주차: 사용자가 Play 모드에서 전투 루프 손맛 확인(실제 클릭 입력·한글 표시·HUD 배치는 미검증). `Docs/작업메모_2026-12-10.md`의 "물어볼 것" 답 반영.
-2. 1주차: 타격·패링 사운드, 빛 전조 가독성, 넉백 거리 조정.
-3. 2주차: NGO 설치, 2인 온라인(전원 패링 그로기는 로컬 로직 완성, 판정을 호스트로 옮기기).
+1. 친구와 Steam(480) 테스트. 방법·확인 목록은 `Docs/작업메모_2026-12-11.md`. 결과에 따라 동기화 문제 수정.
+2. 타격·패링 사운드, 빛 전조 가독성.
+3. 친구 플레이로 GDD "프로토타입" 판단 기준 확인 → Steam 페이지 여부 결정.
 
 ## 함정
 
@@ -77,4 +86,9 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 - Smart String(`{0}`)을 쓰는 Localize String Event가 인자 없이 켜지면 서식 에러가 난다. 인자를 넣은 뒤 켜지도록, 나중에 켜질 UI는 꺼진 채 저장한다.
 - 테스트 팁(Unity MCP): 에디터에 포커스가 없으면 Play 모드 시간이 멈추고 Input System 이벤트 주입도 안 먹는다. `EditorApplication.isPaused = true; Time.captureFramerate = 60;` 후 `EditorApplication.Step()`을 반복해 프레임을 넘기고, 입력 대신 `SendMessage("Swing")`, `SendMessage("Press")`로 동작을 부른다. MCP 스크립트에서는 리플렉션(`BindingFlags`)과 UniTask 반환 메서드를 쓸 수 없다.
 - `KoreanFontFallback`은 맑은 고딕을 런타임에 대체 폰트로 붙이는 임시 장치다. 출시 전 OFL 폰트(Noto Sans KR 등) TMP 에셋으로 교체한다.
+- 빌드할 때 Addressables(Localization이 씀)가 "Addressables Build Report" 대화상자를 띄우면 에디터가 멈춘 채 기다린다(MCP 명령도 응답 없음). No를 누르면 계속된다. MCP로 빌드할 땐 이 창을 확인한다.
+- Facepunch Transport에도 `ReadOnly` 속성이 있어 Odin `ReadOnly`와 겹친다. 둘 다 쓰는 파일은 `using ReadOnlyAttribute = Sirenix.OdinInspector.ReadOnlyAttribute;`.
+- MCP 스크립트에서는 Facepunch 어셈블리를 참조할 수 없다. `System.Type.GetType("Netcode.Transports.Facepunch.FacepunchTransport, Facepunch Transport for Netcode for GameObjects")`로 다룬다.
+- Steam 오버레이(초대 창)는 에디터에서 안 뜬다. Steam 테스트는 빌드로 한다. Facepunch Transport의 `Shutdown`은 `SteamClient.Shutdown()`까지 부르므로, 끊긴 뒤 첫 화면의 `NetworkSession`이 Steam을 다시 켠다.
+- 에디터 Play 종료 시 NGO 내부 `NetworkObject.OnNetworkBehaviourDestroyed` NullReference가 몇 줄 찍힌다(NetworkManager가 먼저 지워져서). 게임 진행 중에는 안 난다.
 - 서드파티 코드를 `_Enzeun` 자체 asmdef에서 쓸 때는 참조를 직접 추가한다. 특히 `ToUniTask()`는 `UniTask`, `UniTask.DOTween`, `DOTween` 참조가 모두 필요하다(DOTween에는 지금 asmdef가 없다).

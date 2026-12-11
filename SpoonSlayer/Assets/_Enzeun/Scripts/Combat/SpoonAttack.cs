@@ -130,7 +130,8 @@ namespace Enzeun.Runtime
                 return false;
             }
 
-            ragdoll.Owner.ReceiveReviveHit();
+            // 부활은 쓰러진 사람의 컴퓨터가 정한다. 주인에게 타격을 알린다.
+            ragdoll.Owner.Network.RequestReviveHit();
             return true;
         }
 

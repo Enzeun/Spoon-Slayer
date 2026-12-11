@@ -59,6 +59,50 @@ MonoBehaviour:
     m_Key: ui.result.upgrade
     m_Metadata:
       m_Items: []
+  - m_Id: 301892167712768
+    m_Key: ui.menu.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044416
+    m_Key: ui.menu.solo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044417
+    m_Key: ui.menu.steamhost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044418
+    m_Key: ui.menu.localhost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044419
+    m_Key: ui.menu.localjoin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044420
+    m_Key: ui.menu.status.idle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044421
+    m_Key: ui.menu.status.connecting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044422
+    m_Key: ui.menu.status.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044423
+    m_Key: ui.menu.status.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044424
+    m_Key: ui.result.waithost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044425
+    m_Key: ui.hud.invite
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

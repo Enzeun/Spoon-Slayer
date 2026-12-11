@@ -1,0 +1,145 @@
+using Sirenix.OdinInspector;
+using UnityEngine;
+using UnityEngine.Localization.Components;
+using UnityEngine.UI;
+
+namespace Enzeun.Runtime
+{
+    /// <summary>
+    /// 첫 화면(프로토타입용 임시 로비). GDD "이번에 만들지 않는 것: Steam 로비"라서 버튼 몇 개로만 만든다.
+    /// - 혼자 하기 / Steam 방 만들기 / 같은 PC 테스트(호스트·참가).
+    /// - 친구가 보낸 Steam 초대를 수락하면 이 화면에서 자동으로 접속한다(<see cref="NetworkSession"/>).
+    /// 문구는 모두 UI 테이블 키로 바꾼다.
+    /// </summary>
+    public class ConnectionMenuView : MonoBehaviour
+    {
+        #region Menu
+
+        [BoxGroup("버튼"), SerializeField, Required, LabelText("혼자 하기")]
+        private Button _soloButton;
+
+        [BoxGroup("버튼"), SerializeField, Required, LabelText("Steam 방 만들기")]
+        private Button _steamHostButton;
+
+        [BoxGroup("버튼"), SerializeField, Required, LabelText("같은 PC 호스트 (테스트)")]
+        private Button _localHostButton;
+
+        [BoxGroup("버튼"), SerializeField, Required, LabelText("같은 PC 참가 (테스트)")]
+        private Button _localJoinButton;
+
+        [BoxGroup("문구"), SerializeField, Required, LabelText("상태 문구")]
+        private LocalizeStringEvent _status;
+
+        private NetworkSession _session;
+
+        private void OnEnable()
+        {
+            _soloButton.onClick.AddListener(OnSoloClicked);
+            _steamHostButton.onClick.AddListener(OnSteamHostClicked);
+            _localHostButton.onClick.AddListener(OnLocalHostClicked);
+            _localJoinButton.onClick.AddListener(OnLocalJoinClicked);
+        }
+
+        private void OnDisable()
+        {
+            _soloButton.onClick.RemoveListener(OnSoloClicked);
+            _steamHostButton.onClick.RemoveListener(OnSteamHostClicked);
+            _localHostButton.onClick.RemoveListener(OnLocalHostClicked);
+            _localJoinButton.onClick.RemoveListener(OnLocalJoinClicked);
+
+            if (_session != null)
+            {
+                _session.StateChanged -= OnSessionStateChanged;
+                _session = null;
+            }
+        }
+
+        private void Start()
+        {
+            // NetworkSession은 같은 씬의 NetworkManager 오브젝트에 있고 Awake에서 Instance가 정해진다.
+            // Steam 초기화는 NetworkSession.Start에서 하므로 한 프레임 뒤의 값이 맞지만, 버튼 상태는 상태 이벤트로도 갱신된다.
+            _session = NetworkSession.Instance;
+            if (_session != null)
+            {
+                _session.StateChanged += OnSessionStateChanged;
+            }
+
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            Refresh();
+        }
+
+        private void LateUpdate()
+        {
+            // Steam 준비 여부는 이벤트가 없어서 매 프레임 버튼 상태만 맞춘다(첫 화면에서만 돈다).
+            if (_session != null)
+            {
+                _steamHostButton.interactable = _session.IsSteamReady && IsIdle();
+            }
+        }
+
+        private void OnSessionStateChanged(SessionState prev, SessionState next)
+        {
+            Refresh();
+        }
+
+        private bool IsIdle()
+        {
+            return _session.State == SessionState.Normal || _session.State == SessionState.Failed;
+        }
+
+        private void Refresh()
+        {
+            if (_session == null)
+            {
+                SetStatus("ui.menu.status.error");
+                return;
+            }
+
+            bool isIdle = IsIdle();
+            _soloButton.interactable = isIdle;
+            _localHostButton.interactable = isIdle;
+            _localJoinButton.interactable = isIdle;
+
+            switch (_session.State)
+            {
+                case SessionState.Connecting:
+                    SetStatus("ui.menu.status.connecting");
+                    break;
+                case SessionState.Failed:
+                    SetStatus("ui.menu.status.failed");
+                    break;
+                default:
+                    SetStatus("ui.menu.status.idle");
+                    break;
+            }
+        }
+
+        private void SetStatus(string key)
+        {
+            _status.StringReference.SetReference("UI", key);
+        }
+
+        private void OnSoloClicked()
+        {
+            _session.StartSolo();
+        }
+
+        private void OnSteamHostClicked()
+        {
+            _session.StartSteamHost();
+        }
+
+        private void OnLocalHostClicked()
+        {
+            _session.StartLocalHost();
+        }
+
+        private void OnLocalJoinClicked()
+        {
+            _session.JoinLocal();
+        }
+
+        #endregion
+    }
+}

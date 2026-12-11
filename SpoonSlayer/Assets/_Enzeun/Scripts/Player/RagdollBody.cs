@@ -36,6 +36,18 @@ namespace Enzeun.Runtime
             }
         }
 
+        /// <summary>
+        /// 몸 조각 전체를 같은 만큼 옮긴다(관절이 끊어지지 않게). 속도는 유지한다.
+        /// </summary>
+        public void Shift(Vector3 offset)
+        {
+            for (int i = 0; i < _bodies.Length; i++)
+            {
+                // Rigidbody.position은 월드 좌표라 부모·자식 구조와 상관없이 조각마다 한 번씩만 옮긴다.
+                _bodies[i].position += offset;
+            }
+        }
+
         #endregion
     }
 }

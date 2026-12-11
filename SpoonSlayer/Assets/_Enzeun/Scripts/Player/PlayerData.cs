@@ -22,9 +22,14 @@ namespace Enzeun.SO
         [BoxGroup("체력"), SerializeField, LabelText("부활 시 체력 비율 (임시)"), Range(0.01f, 1f)]
         private float _reviveHpRatio = 0.5f;
 
+        [BoxGroup("체력"), SerializeField, LabelText("혼자일 때 자동 부활(초, 0=끔)"), MinValue(0f)]
+        [Tooltip("플레이어가 1명뿐이면 다운돼도 패배하지 않고 이 시간 뒤 일어난다. 혼자 테스트하기 위한 값.")]
+        private float _soloAutoReviveDelay = 5f;
+
         public int MaxHp => _maxHp;
         public int ReviveHits => _reviveHits;
         public float ReviveHpRatio => _reviveHpRatio;
+        public float SoloAutoReviveDelay => _soloAutoReviveDelay;
 
         #endregion
 

@@ -70,6 +70,50 @@ MonoBehaviour:
     m_Localized: Upgrade spoon and retry
     m_Metadata:
       m_Items: []
+  - m_Id: 301892167712768
+    m_Localized: Spoon Slayer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044416
+    m_Localized: Play Solo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044417
+    m_Localized: Host on Steam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044418
+    m_Localized: Local Host (Test)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044419
+    m_Localized: Local Join (Test)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044420
+    m_Localized: To join a friend, accept their Steam invite.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044421
+    m_Localized: Connecting...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044422
+    m_Localized: Connection failed. Please try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044423
+    m_Localized: Network is not ready.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044424
+    m_Localized: Waiting for the host to restart...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044425
+    m_Localized: 'F1: Invite friends'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

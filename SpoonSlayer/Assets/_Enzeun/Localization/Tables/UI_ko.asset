@@ -70,6 +70,53 @@ MonoBehaviour:
     m_Localized: "\uC21F\uAC00\uB77D \uAC15\uD654\uD558\uACE0 \uB2E4\uC2DC \uD558\uAE30"
     m_Metadata:
       m_Items: []
+  - m_Id: 301892167712768
+    m_Localized: "\uC21F\uAC00\uB77D \uC2AC\uB808\uC774\uC5B4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044416
+    m_Localized: "\uD63C\uC790 \uD558\uAE30"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044417
+    m_Localized: "Steam \uBC29 \uB9CC\uB4E4\uAE30"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044418
+    m_Localized: "\uAC19\uC740 PC \uD638\uC2A4\uD2B8 (\uD14C\uC2A4\uD2B8)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044419
+    m_Localized: "\uAC19\uC740 PC \uCC38\uAC00 (\uD14C\uC2A4\uD2B8)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044420
+    m_Localized: "\uCE5C\uAD6C \uBC29\uC5D0 \uB4E4\uC5B4\uAC00\uB824\uBA74 Steam\uC5D0\uC11C
+      \uBC1B\uC740 \uCD08\uB300\uB97C \uC218\uB77D\uD558\uC138\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044421
+    m_Localized: "\uC5F0\uACB0\uD558\uB294 \uC911..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044422
+    m_Localized: "\uC5F0\uACB0\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4. \uB2E4\uC2DC
+      \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044423
+    m_Localized: "\uB124\uD2B8\uC6CC\uD06C\uB97C \uC900\uBE44\uD558\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044424
+    m_Localized: "\uD638\uC2A4\uD2B8\uAC00 \uB2E4\uC2DC \uC2DC\uC791\uD558\uAE30\uB97C
+      \uAE30\uB2E4\uB9AC\uB294 \uC911..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301892218044425
+    m_Localized: "F1: \uCE5C\uAD6C \uCD08\uB300"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

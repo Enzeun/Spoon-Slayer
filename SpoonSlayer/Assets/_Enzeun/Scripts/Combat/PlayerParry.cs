@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Enzeun.SO;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -11,6 +12,8 @@ namespace Enzeun.Runtime
     /// - 판정은 각자 자기 화면에서 한다(온라인 지연 때문). 호스트는 공격이 떨어지는 시각만 알려 준다.
     /// 판정 창 = [충돌 시각 - 판정 창, 충돌 시각 + 늦은 입력 허용].
     /// 재입력 대기는 GDD에 없는 임시 규칙이다. 우클릭 연타로 패링을 때우지 못하게 한다.
+    /// 성급한 패링(2026-12-11 사용자 결정): 판정 창이 열리기 전 ParryEarlyLockout초 안에 누른 적이 있으면
+    /// (재입력 대기로 무시된 입력 포함) 창 안에서 다시 눌러도 실패.
     /// </summary>
     public class PlayerParry : MonoBehaviour
     {
@@ -31,9 +34,19 @@ namespace Enzeun.Runtime
         [ShowInInspector, ReadOnly, LabelText("마지막 입력 시각")]
         public float LastPressTime { get; private set; } = float.NegativeInfinity;
 
+        /// <summary>성급한 입력 검사용. 재입력 대기로 무시된 것까지 모든 누름 시각. 오래된 것은 지운다.</summary>
+        private readonly List<float> _rawPressTimes = new List<float>();
+
+        /// <summary>오래된 누름 기록을 지우는 기준(초). 판정 창 + 성급한 입력 구간보다 넉넉하면 된다.</summary>
+        private const float RawPressKeepTime = 3f;
+
+        [ShowInInspector, ReadOnly, LabelText("마지막 판정이 성급한 입력 실패")]
+        public bool LastResultWasEarly { get; private set; }
+
         private void OnDisable()
         {
             LastPressTime = float.NegativeInfinity;
+            _rawPressTimes.Clear();
         }
 
         private void Update()
@@ -46,6 +59,8 @@ namespace Enzeun.Runtime
 
         private void Press()
         {
+            RecordRawPress(Time.time);
+
             if (Time.time < LastPressTime + _combatData.ParryCooldown)
             {
                 return;
@@ -64,7 +79,48 @@ namespace Enzeun.Runtime
         {
             float windowStart = impactTime - _combatData.ParryWindow;
             float windowEnd = impactTime + _combatData.ParryLateGrace;
+            LastResultWasEarly = HasPressBetween(windowStart - _combatData.ParryEarlyLockout, windowStart);
+            if (LastResultWasEarly)
+            {
+#if UNITY_EDITOR
+                Debug.Log("[PlayerParry] : 성급한 패링 — 빛이 켜지기 직전에 눌러서 실패");
+#endif
+                return false;
+            }
+
             return LastPressTime >= windowStart && LastPressTime <= windowEnd;
+        }
+
+        private void RecordRawPress(float time)
+        {
+            _rawPressTimes.Add(time);
+
+            // 앞쪽이 가장 오래된 기록이다.
+            int removeCount = 0;
+            while (removeCount < _rawPressTimes.Count && _rawPressTimes[removeCount] < time - RawPressKeepTime)
+            {
+                removeCount++;
+            }
+
+            if (removeCount > 0)
+            {
+                _rawPressTimes.RemoveRange(0, removeCount);
+            }
+        }
+
+        /// <summary>[from, to) 구간에 누른 기록이 있는지. from == to면 항상 false(구간 0 = 끔).</summary>
+        private bool HasPressBetween(float from, float to)
+        {
+            for (int i = 0; i < _rawPressTimes.Count; i++)
+            {
+                float t = _rawPressTimes[i];
+                if (t >= from && t < to)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         #endregion

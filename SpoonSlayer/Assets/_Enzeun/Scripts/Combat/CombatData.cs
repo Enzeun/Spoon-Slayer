@@ -30,23 +30,24 @@ namespace Enzeun.SO
 
         #region Parry
 
-        [BoxGroup("패링"), SerializeField, LabelText("판정 창(초) (제안)"), MinValue(0.01f)]
-        private float _parryWindow = 0.35f;
+        [BoxGroup("패링"), SerializeField, LabelText("판정 창 = 빛 켜진 시간(초) (제안)"), MinValue(0.05f)]
+        [Tooltip("빛은 충돌 이만큼 전에 켜져서 충돌(+늦은 입력 허용)까지 켜져 있다. 빛이 보이는 동안 누르면 패링 성공(2026-12-11 사용자 결정).")]
+        private float _parryWindow = 0.6f;
 
         [BoxGroup("패링"), SerializeField, LabelText("실패 피해 (제안)"), MinValue(0)]
         private int _parryFailDamage = 10;
 
-        [BoxGroup("패링"), SerializeField, LabelText("빛 전조 → 충돌까지(초) (임시)"), MinValue(0.05f)]
-        [Tooltip("빛이 번쩍인 뒤 발이 땅에 닿기까지. 판정 창보다 길어야 반응할 시간이 생긴다.")]
-        private float _parryFlashLeadTime = 0.6f;
-
         [BoxGroup("패링"), SerializeField, LabelText("충돌 뒤 늦은 입력 허용(초) (임시)"), MinValue(0f)]
-        [Tooltip("충돌 순간보다 살짝 늦게 눌러도 인정한다. 프레임·온라인 지연 보정.")]
+        [Tooltip("충돌 순간보다 살짝 늦게 눌러도 인정한다. 빛도 이때까지 켜져 있다. 프레임·온라인 지연 보정.")]
         private float _parryLateGrace = 0.08f;
 
         [BoxGroup("패링"), SerializeField, LabelText("재입력 대기(초) (임시)"), MinValue(0f)]
         [Tooltip("우클릭을 한 번 누르면 이 시간 동안 다시 눌러도 무시한다. 연타로 패링을 때우지 못하게.")]
         private float _parryCooldown = 0.5f;
+
+        [BoxGroup("패링"), SerializeField, LabelText("성급한 입력 실패 구간(초) (임시)"), MinValue(0f)]
+        [Tooltip("빛이 켜지기 전 이 시간 안에 우클릭을 한 번이라도 눌렀으면(재입력 대기로 무시된 입력 포함), 빛이 켜진 뒤 다시 눌러도 실패. 우클릭 연타 방지. 0이면 끈다(2026-12-11 사용자 결정).")]
+        private float _parryEarlyLockout = 0.5f;
 
         [BoxGroup("패링"), SerializeField, LabelText("실패 시 날아가는 속도(m/s) (임시)"), MinValue(0f)]
         private float _knockbackForce = 25f;
@@ -56,9 +57,9 @@ namespace Enzeun.SO
 
         public float ParryWindow => _parryWindow;
         public int ParryFailDamage => _parryFailDamage;
-        public float ParryFlashLeadTime => _parryFlashLeadTime;
         public float ParryLateGrace => _parryLateGrace;
         public float ParryCooldown => _parryCooldown;
+        public float ParryEarlyLockout => _parryEarlyLockout;
         public float KnockbackForce => _knockbackForce;
         public float KnockbackAngle => _knockbackAngle;
 

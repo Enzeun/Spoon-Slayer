@@ -65,6 +65,15 @@ namespace Enzeun.Runtime
             SetDown(false);
         }
 
+        /// <summary>
+        /// 다른 사람의 플레이어: 주인 컴퓨터가 보낸 값을 그대로 반영한다. 이벤트는 바뀔 때만 난다.
+        /// </summary>
+        public void ApplyRemoteState(int hp, bool isDown)
+        {
+            SetHp(hp);
+            SetDown(isDown);
+        }
+
         private void SetHp(int hp)
         {
             int next = Mathf.Clamp(hp, 0, _data.MaxHp);

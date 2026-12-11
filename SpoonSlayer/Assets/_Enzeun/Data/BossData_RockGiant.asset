@@ -30,6 +30,18 @@ MonoBehaviour:
   _stompSlamDuration: 0.25
   _stompRadius: 9
   _stompRecoverDuration: 1
+  _stompWeight: 1
+  _comboWeight: 1
+  _offBeatWeight: 1
+  _escapeWeight: 1
+  _comboCountMin: 2
+  _comboCountMax: 3
+  _comboReraiseDuration: 0.8
+  _offBeatFeintDuration: 0.55
+  _offBeatPauseMin: 0
+  _offBeatPauseMax: 0.6
+  _escapeWarnDuration: 2
+  _escapeRadius: 16
   _kneelDuration: 0.6
   _kneelDepth: 10
   _kneelPitch: 40
