@@ -16,6 +16,8 @@ namespace Enzeun.SO
         Iron = 3,
         Silver = 4,
         Gold = 5,
+        /// <summary>용수저. 마지막 보스(레드 드래곤)를 처음 잡으면 받는 특별 외형(2026-12-12 임시, GDD 특별 보상 미결정).</summary>
+        Dragon = 6,
     }
 
     /// <summary>
@@ -27,8 +29,12 @@ namespace Enzeun.SO
         [SerializeField, LabelText("재질")]
         private SpoonMaterial _material;
 
-        [SerializeField, LabelText("1타 데미지"), MinValue(1)]
+        [SerializeField, LabelText("1타 데미지 (2026-12-11부터 안 씀, 데미지는 스킬 트리)"), MinValue(1)]
         private int _damage;
+
+        [SerializeField, LabelText("필요한 총 강화 횟수"), MinValue(0)]
+        [Tooltip("확정: 흙 0, 동 10, 철 20. 은·금은 미결정(임시 28, 36 = 트리 전체).")]
+        private int _requiredUpgrades;
 
         [SerializeField, LabelText("임시 색")]
         private Color _color;
@@ -36,19 +42,21 @@ namespace Enzeun.SO
         public SpoonMaterial Material => _material;
         public int Damage => _damage;
         public Color Color => _color;
+        public int RequiredUpgrades => _requiredUpgrades;
 
-        public SpoonTier(SpoonMaterial material, int damage, Color color)
+        public SpoonTier(SpoonMaterial material, int damage, Color color, int requiredUpgrades)
         {
             _material = material;
             _damage = damage;
             _color = color;
+            _requiredUpgrades = requiredUpgrades;
         }
     }
 
     /// <summary>
-    /// 숟가락 재질별 수치. 기본값은 GDD "숟가락 강화" 표(제안)를 따른다.
-    /// GDD 원문 규칙: 재질은 흙 → 동 → 철 → 은 → 금. 강화하면 1타 데미지가 오른다.
-    /// 공격 속도는 클릭 속도가 정하므로 강화로 올리지 않는다.
+    /// 숟가락 재질별 수치. GDD "숟가락 강화"(확정 2026-12-11):
+    /// - 재질은 흙 → 동 → 철 → 은 → 금. 재질은 외형 등급이다. 성장 시스템의 총 강화 횟수가 정해진 수에 이르면 올라간다.
+    /// - 데미지·자동 공격 같은 실제 능력은 각 강화 항목(스킬 트리)이 정한다.
     /// </summary>
     [CreateAssetMenu(fileName = "SpoonData", menuName = "Enzeun/Spoon Data")]
     public class SpoonData : ScriptableObject
@@ -56,11 +64,11 @@ namespace Enzeun.SO
         [SerializeField, LabelText("재질별 수치 (제안)"), ListDrawerSettings(ShowFoldout = false)]
         private List<SpoonTier> _tiers = new List<SpoonTier>
         {
-            new SpoonTier(SpoonMaterial.Dirt, 1, new Color(0.45f, 0.32f, 0.2f)),
-            new SpoonTier(SpoonMaterial.Bronze, 2, new Color(0.8f, 0.5f, 0.25f)),
-            new SpoonTier(SpoonMaterial.Iron, 4, new Color(0.25f, 0.25f, 0.28f)),
-            new SpoonTier(SpoonMaterial.Silver, 8, new Color(0.85f, 0.87f, 0.9f)),
-            new SpoonTier(SpoonMaterial.Gold, 16, new Color(1f, 0.82f, 0.2f)),
+            new SpoonTier(SpoonMaterial.Dirt, 1, new Color(0.45f, 0.32f, 0.2f), 0),
+            new SpoonTier(SpoonMaterial.Bronze, 2, new Color(0.8f, 0.5f, 0.25f), 10),
+            new SpoonTier(SpoonMaterial.Iron, 4, new Color(0.25f, 0.25f, 0.28f), 20),
+            new SpoonTier(SpoonMaterial.Silver, 8, new Color(0.85f, 0.87f, 0.9f), 28),
+            new SpoonTier(SpoonMaterial.Gold, 16, new Color(1f, 0.82f, 0.2f), 36),
         };
 
         public IReadOnlyList<SpoonTier> Tiers => _tiers;
@@ -79,17 +87,74 @@ namespace Enzeun.SO
             return 1;
         }
 
+        [BoxGroup("용수저 (임시)"), SerializeField, LabelText("받는 조건: 이 보스 처치 (ID)")]
+        private string _finalBossId = "reddragon";
+
+        [BoxGroup("용수저 (임시)"), SerializeField, LabelText("용수저 색")]
+        private Color _dragonColor = new Color(0.75f, 0.08f, 0.05f);
+
+        public string FinalBossId => _finalBossId;
+
+        /// <summary>
+        /// 내 숟가락 재질. 마지막 보스를 잡았으면 강화 횟수와 상관없이 용수저, 아니면 강화 횟수로 정한다.
+        /// </summary>
+        public SpoonMaterial ResolveMaterial(int totalUpgrades, bool hasClearedFinalBoss)
+        {
+            if (hasClearedFinalBoss)
+            {
+                return SpoonMaterial.Dragon;
+            }
+
+            return GetMaterialForUpgrades(totalUpgrades);
+        }
+
         /// <summary>
         /// 재질의 임시 색. 목록에 없으면 흰색.
         /// </summary>
         public Color GetColor(SpoonMaterial material)
         {
+            if (material == SpoonMaterial.Dragon)
+            {
+                return _dragonColor;
+            }
+
             if (TryGetTier(material, out SpoonTier tier))
             {
                 return tier.Color;
             }
 
             return Color.white;
+        }
+
+        /// <summary>
+        /// 총 강화 횟수로 정해지는 재질. 기준을 넘은 가장 높은 재질.
+        /// </summary>
+        public SpoonMaterial GetMaterialForUpgrades(int totalUpgrades)
+        {
+            SpoonMaterial result = SpoonMaterial.Dirt;
+            for (int i = 0; i < _tiers.Count; i++)
+            {
+                if (totalUpgrades >= _tiers[i].RequiredUpgrades)
+                {
+                    result = _tiers[i].Material;
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// 다음 재질까지 필요한 총 강화 횟수. 금수저면 -1.
+        /// </summary>
+        public int GetNextRequiredUpgrades(SpoonMaterial material)
+        {
+            SpoonMaterial next = GetNextMaterial(material);
+            if (next == SpoonMaterial.None || !TryGetTier(next, out SpoonTier tier))
+            {
+                return -1;
+            }
+
+            return tier.RequiredUpgrades;
         }
 
         /// <summary>

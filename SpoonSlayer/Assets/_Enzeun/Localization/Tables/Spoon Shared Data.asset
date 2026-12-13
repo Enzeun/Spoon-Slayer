@@ -35,6 +35,10 @@ MonoBehaviour:
     m_Key: spoon.gold.name
     m_Metadata:
       m_Items: []
+  - m_Id: 843463991197696
+    m_Key: spoon.dragon.name
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

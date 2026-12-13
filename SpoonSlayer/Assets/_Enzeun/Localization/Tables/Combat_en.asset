@@ -32,10 +32,18 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 560395938136064
-    m_Localized: Failed because of {0}!
+    m_Localized: '{0} failed to parry!!'
     m_Metadata:
       m_Items:
       - rid: 1931180276009140546
+  - m_Id: 712032879083520
+    m_Localized: The boss is enraged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843464603566080
+    m_Localized: Dodged!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

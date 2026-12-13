@@ -18,10 +18,15 @@ namespace Enzeun.Runtime
         public bool IsSprinting { get; }
         public bool JumpPressed { get; }
         public bool AttackPressed { get; }
+
+        /// <summary>공격 버튼을 누르고 있는지. 자동 공격(성장)에 쓴다.</summary>
+        public bool IsAttackHeld { get; }
+
         public bool ParryPressed { get; }
 
-        public PlayerIntent(Vector2 move, Vector2 look, bool isSprinting, bool jumpPressed, bool attackPressed, bool parryPressed)
+        public PlayerIntent(Vector2 move, Vector2 look, bool isSprinting, bool jumpPressed, bool attackPressed, bool isAttackHeld, bool parryPressed)
         {
+            IsAttackHeld = isAttackHeld;
             Move = Vector2.ClampMagnitude(move, 1f);
             Look = look;
             IsSprinting = isSprinting;

@@ -51,6 +51,7 @@ namespace Enzeun.Runtime
                 player.Sprint.IsPressed(),
                 player.Jump.WasPressedThisFrame(),
                 player.Attack.WasPressedThisFrame(),
+                player.Attack.IsPressed(),
                 player.Parry.WasPressedThisFrame());
         }
 

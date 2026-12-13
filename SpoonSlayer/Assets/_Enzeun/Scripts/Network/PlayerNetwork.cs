@@ -61,6 +61,7 @@ namespace Enzeun.Runtime
             _combatant.FlungCountChanged -= OnLocalFlungCountChanged;
             _hp.OnValueChanged -= OnRemoteHealthChanged;
             _isDown.OnValueChanged -= OnRemoteDownChanged;
+            _maxHp.OnValueChanged -= OnRemoteMaxHpChanged;
         }
 
         private void SetupLocal()
@@ -71,6 +72,12 @@ namespace Enzeun.Runtime
             FixedString64Bytes displayName = default;
             displayName.CopyFromTruncated(BuildLocalName());
             _displayName.Value = displayName;
+
+            // 성장 "최대 체력"은 판이 시작될 때 한 번 정한다. 남에게도 최대치를 알려 체력 바가 맞게 한다.
+            PlayerStats stats = _combatant.Growth.Stats;
+            _combatant.Health.SetMaxHp(_combatant.Health.BaseMaxHp + stats.MaxHpBonus, true);
+            _maxHp.Value = _combatant.Health.MaxHp;
+            _groggyDurationBonus.Value = stats.GroggyDurationBonus;
 
             _hp.Value = _combatant.Health.Hp;
             _isDown.Value = _combatant.Health.IsDown;
@@ -106,6 +113,8 @@ namespace Enzeun.Runtime
             _remoteBody.SetActive(!_combatant.Ragdoll.IsFlung);
             _hp.OnValueChanged += OnRemoteHealthChanged;
             _isDown.OnValueChanged += OnRemoteDownChanged;
+            _maxHp.OnValueChanged += OnRemoteMaxHpChanged;
+            _combatant.Health.SetMaxHp(_maxHp.Value, false);
             _combatant.Health.ApplyRemoteState(_hp.Value, _isDown.Value);
         }
 
@@ -156,6 +165,20 @@ namespace Enzeun.Runtime
 
         private readonly NetworkVariable<bool> _isDown = new NetworkVariable<bool>(
             false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        private readonly NetworkVariable<int> _maxHp = new NetworkVariable<int>(
+            100, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        private readonly NetworkVariable<float> _groggyDurationBonus = new NetworkVariable<float>(
+            0f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
+        /// <summary>이 사람의 "그로기 지속" 성장(초). 보스가 파티 중 가장 큰 값을 쓴다.</summary>
+        public float GroggyDurationBonus => _groggyDurationBonus.Value;
+
+        private void OnRemoteMaxHpChanged(int prev, int next)
+        {
+            _combatant.Health.SetMaxHp(next, false);
+        }
 
         private void OnLocalHpChanged(int prev, int next)
         {
@@ -329,12 +352,13 @@ namespace Enzeun.Runtime
         /// <summary>
         /// 내 화면에서 쓰러진 동료(이 플레이어)의 래그돌을 때렸다. 주인에게 알린다.
         /// </summary>
-        public void RequestReviveHit(Vector3 hitDirection)
+        /// <param name="hitReduction">때린 사람의 "숟가락 심폐소생" 성장(줄여 주는 필요 타수).</param>
+        public void RequestReviveHit(Vector3 hitDirection, int hitReduction)
         {
             // 때린 내 화면에서는 바로 튀게 하고(내 타격 연출은 로컬 즉시), 다른 사람에게는 알린다.
             _combatant.Ragdoll.BounceFromRevive(hitDirection);
             ReviveBounceRpc(hitDirection);
-            ReviveHitRpc();
+            ReviveHitRpc(hitReduction);
         }
 
         [Rpc(SendTo.NotMe)]
@@ -344,9 +368,9 @@ namespace Enzeun.Runtime
         }
 
         [Rpc(SendTo.Owner)]
-        private void ReviveHitRpc()
+        private void ReviveHitRpc(int hitReduction)
         {
-            _combatant.ReceiveReviveHit();
+            _combatant.ReceiveReviveHit(hitReduction);
         }
 
         #endregion

@@ -20,11 +20,25 @@ namespace Enzeun.SO
         [BoxGroup("정보"), SerializeField, LabelText("이름 (Boss 테이블)")]
         private LocalizedString _displayName;
 
-        [BoxGroup("정보"), SerializeField, LabelText("최대 체력 (초안)"), MinValue(1)]
+        [BoxGroup("정보"), SerializeField, LabelText("ID (저장 키, 바꾸지 말 것)")]
+        private string _bossId = "rockgiant";
+
+        [BoxGroup("정보"), SerializeField, LabelText("전투 씬 이름")]
+        private string _sceneName = "Prototype_Combat";
+
+        [BoxGroup("정보"), SerializeField, LabelText("최대 체력 (1인 기준, 인원 보정은 CombatData)"), MinValue(1)]
+        [Tooltip("2026-12-12: 인원별 표(1인 ×1.0 ~ 4인 ×2.8)를 곱하므로 1인 기준 값이다. 4인 약 5,000이 되게 1,800(임시).")]
         private int _maxHp = 5000;
 
+        [BoxGroup("보상 (제안)"), SerializeField, LabelText("처치 보상 (숟가락 조각)"), MinValue(0)]
+        [Tooltip("이미 깬 보스도 줄지 않는다(확정). 뒤 보스일수록 훨씬 많이(확정). 실패하면 깎은 체력 비율만큼(확정).")]
+        private int _clearReward = 100;
+
+        public string BossId => _bossId;
+        public string SceneName => _sceneName;
         public LocalizedString DisplayName => _displayName;
         public int MaxHp => _maxHp;
+        public int ClearReward => _clearReward;
 
         #endregion
 
@@ -33,10 +47,10 @@ namespace Enzeun.SO
         [BoxGroup("발 구르기 (임시)"), SerializeField, LabelText("첫 공격까지(초)"), MinValue(0f)]
         private float _firstStompDelay = 5f;
 
-        [BoxGroup("발 구르기 (임시)"), SerializeField, LabelText("공격 간격 최소(초)"), MinValue(0f)]
+        [BoxGroup("발 구르기 (임시)"), SerializeField, LabelText("공격 간격 최소(초) (난이도가 없을 때만)"), MinValue(0f)]
         private float _stompIntervalMin = 6f;
 
-        [BoxGroup("발 구르기 (임시)"), SerializeField, LabelText("공격 간격 최대(초)"), MinValue(0f)]
+        [BoxGroup("발 구르기 (임시)"), SerializeField, LabelText("공격 간격 최대(초) (난이도가 없을 때만)"), MinValue(0f)]
         private float _stompIntervalMax = 10f;
 
         [BoxGroup("발 구르기 (임시)"), SerializeField, LabelText("발 들어 올리는 시간(초)"), MinValue(0.1f)]
@@ -120,6 +134,112 @@ namespace Enzeun.SO
         public float OffBeatPauseMax => _offBeatPauseMax;
         public float EscapeWarnDuration => _escapeWarnDuration;
         public float EscapeRadius => _escapeRadius;
+
+        #endregion
+
+        #region Dragon
+
+        [BoxGroup("드래곤 패턴 비율 (임시)"), SerializeField, LabelText("꼬리 휩쓸기 (1페이즈)"), MinValue(0f)]
+        [Tooltip("0이면 안 씀. 바위 거인은 0.")]
+        private float _sweepWeight;
+
+        [BoxGroup("드래곤 패턴 비율 (임시)"), SerializeField, LabelText("브레스 (1·2페이즈)"), MinValue(0f)]
+        private float _breathWeight;
+
+        [BoxGroup("드래곤 패턴 비율 (임시)"), SerializeField, LabelText("급강하 (2페이즈)"), MinValue(0f)]
+        private float _diveWeight;
+
+        [BoxGroup("드래곤 패턴 비율 (임시)"), SerializeField, LabelText("불바다 (2페이즈, 코리안만)"), MinValue(0f)]
+        private float _wipeWeight;
+
+        [BoxGroup("비행 페이즈 (임시)"), SerializeField, LabelText("2페이즈 시작 체력 비율 (0이면 없음)"), Range(0f, 1f)]
+        [Tooltip("GDD 레드 드래곤: 2페이즈 비행. 이 비율 이하로 체력이 깎이면 날아오른다.")]
+        private float _flightPhaseHpRatio;
+
+        [BoxGroup("꼬리 휩쓸기 (임시)"), SerializeField, LabelText("준비 시간(초)"), MinValue(0.1f)]
+        private float _sweepRaiseDuration = 1.2f;
+
+        [BoxGroup("꼬리 휩쓸기 (임시)"), SerializeField, LabelText("빛 경고 시간(초)"), MinValue(0.1f)]
+        [Tooltip("빛이 켜진 뒤 충돌까지. 충돌 순간 공중에 있어야 피한다.")]
+        private float _sweepWarnDuration = 0.9f;
+
+        [BoxGroup("꼬리 휩쓸기 (임시)"), SerializeField, LabelText("반경(m, 보스 중심)"), MinValue(0f)]
+        private float _sweepRadius = 15f;
+
+        [BoxGroup("브레스 (임시)"), SerializeField, LabelText("준비 시간(초)"), MinValue(0.1f)]
+        private float _breathRaiseDuration = 1.2f;
+
+        [BoxGroup("브레스 (임시)"), SerializeField, LabelText("빨간 빛 경고 시간(초)"), MinValue(0.1f)]
+        private float _breathWarnDuration = 1.6f;
+
+        [BoxGroup("브레스 (임시)"), SerializeField, LabelText("반경(m, 노린 자리 중심)"), MinValue(0f)]
+        private float _breathRadius = 7f;
+
+        [BoxGroup("급강하 (임시)"), SerializeField, LabelText("목표 위로 날아가는 시간(초)"), MinValue(0.1f)]
+        private float _diveRaiseDuration = 2f;
+
+        [BoxGroup("급강하 (임시)"), SerializeField, LabelText("반경(m)"), MinValue(0f)]
+        private float _diveRadius = 9f;
+
+        [BoxGroup("급강하 (임시)"), SerializeField, LabelText("패링 그로기 배율"), MinValue(0f)]
+        [Tooltip("급강하는 받아치기 어려운 대신 그로기가 크게 쌓인다(작업메모 2026-12-12 제안).")]
+        private float _diveGroggyMultiplier = 2f;
+
+        [BoxGroup("급강하 (임시)"), SerializeField, LabelText("착지 뒤 땅에 머무는 시간(초)"), MinValue(0f)]
+        [Tooltip("이 동안만 때릴 수 있다. 지나면 다시 날아오른다.")]
+        private float _diveLandedDuration = 5f;
+
+        [BoxGroup("불바다 (임시)"), SerializeField, LabelText("준비 시간(초)"), MinValue(0.1f)]
+        private float _wipeRaiseDuration = 1.5f;
+
+        [BoxGroup("불바다 (임시)"), SerializeField, LabelText("빨간 빛 경고 시간(초)"), MinValue(0.1f)]
+        [Tooltip("이 시간 안에 엄폐물(BossCover) 뒤로 숨어야 한다.")]
+        private float _wipeWarnDuration = 4f;
+
+        public float SweepWeight => _sweepWeight;
+        public float BreathWeight => _breathWeight;
+        public float DiveWeight => _diveWeight;
+        public float WipeWeight => _wipeWeight;
+        public float FlightPhaseHpRatio => _flightPhaseHpRatio;
+        public float SweepRaiseDuration => _sweepRaiseDuration;
+        public float SweepWarnDuration => _sweepWarnDuration;
+        public float SweepRadius => _sweepRadius;
+        public float BreathRaiseDuration => _breathRaiseDuration;
+        public float BreathWarnDuration => _breathWarnDuration;
+        public float BreathRadius => _breathRadius;
+        public float DiveRaiseDuration => _diveRaiseDuration;
+        public float DiveRadius => _diveRadius;
+        public float DiveGroggyMultiplier => _diveGroggyMultiplier;
+        public float DiveLandedDuration => _diveLandedDuration;
+        public float WipeRaiseDuration => _wipeRaiseDuration;
+        public float WipeWarnDuration => _wipeWarnDuration;
+
+        #endregion
+
+        #region Presentation
+
+        [BoxGroup("연출"), SerializeField, LabelText("등장 대사 (Dialogue 테이블, 비면 없음)")]
+        [Tooltip("보스는 진지하게 연기한다(GDD 톤). 대사는 짧게.")]
+        private LocalizedString _introLine;
+
+        [BoxGroup("연출"), SerializeField, LabelText("2페이즈 대사 (비면 없음)")]
+        private LocalizedString _phaseTwoLine;
+
+        [BoxGroup("연출"), SerializeField, LabelText("모델 색 (변형 보스용, 흰색이면 그대로)")]
+        private Color _tint = Color.white;
+
+        [BoxGroup("연출"), SerializeField, LabelText("빛나는 색 (변형 보스용, 검정이면 그대로)")]
+        private Color _emissionTint = Color.black;
+
+        [BoxGroup("보상 (제안)"), SerializeField, LabelText("마지막 보스 (처치 시 특별 보상)")]
+        [Tooltip("GDD: 마지막 보스 처치는 Tier 대신 특별 보상. 2026-12-12 임시: 용수저 외형.")]
+        private bool _isFinalBoss;
+
+        public LocalizedString IntroLine => _introLine;
+        public LocalizedString PhaseTwoLine => _phaseTwoLine;
+        public Color Tint => _tint;
+        public Color EmissionTint => _emissionTint;
+        public bool IsFinalBoss => _isFinalBoss;
 
         #endregion
 

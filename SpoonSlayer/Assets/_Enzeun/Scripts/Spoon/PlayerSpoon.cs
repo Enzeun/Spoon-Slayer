@@ -7,7 +7,7 @@ namespace Enzeun.Runtime
 {
     /// <summary>
     /// 플레이어가 지금 든 숟가락 재질. 런타임 상태라 SO가 아니라 여기 둔다.
-    /// 강화가 영구인지(저장)는 GDD 미결정이라, 지금은 판마다 시작 재질에서 시작한다.
+    /// 재질은 외형 등급이고, 저장된 총 강화 횟수(<see cref="PlayerProgress.TotalUpgrades"/>)로 정한다(2026-12-11 확정).
     /// </summary>
     public class PlayerSpoon : MonoBehaviour
     {
@@ -26,15 +26,14 @@ namespace Enzeun.Runtime
         public SpoonMaterial Material { get; private set; }
 
         public SpoonData Data => _data;
-        public int Damage => _data.GetDamage(Material);
         public Color Color => _data.GetColor(Material);
 
         private void Awake()
         {
-            Material = _startMaterial;
-            if (SpoonProgress.CarriedMaterial != SpoonMaterial.None)
+            Material = _data.ResolveMaterial(PlayerProgress.TotalUpgrades, PlayerProgress.IsBossCleared(_data.FinalBossId));
+            if (Material == SpoonMaterial.None)
             {
-                Material = SpoonProgress.CarriedMaterial;
+                Material = _startMaterial;
             }
         }
 

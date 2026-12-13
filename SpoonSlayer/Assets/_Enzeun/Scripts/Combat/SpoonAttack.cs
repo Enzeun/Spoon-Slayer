@@ -12,6 +12,8 @@ namespace Enzeun.Runtime
     /// - 클릭할 때마다 1타. 클릭 속도가 곧 화력이다.
     /// - 초당 타수 상한(제안 10)을 넘는 클릭은 버린다. 오토클리커와 손목 보호.
     /// - 한 대에 "1" 같은 작은 숫자가 튀어나온다.
+    /// - 성장으로 자동 공격을 해금하면 좌클릭을 누르고 있어도 단계 속도로 때린다. 연타와 합쳐도 상한을 넘지 않는다(2026-12-11 확정).
+    /// - 1타 데미지 = 기본 데미지 + 성장 "1타 데미지"(재질은 외형).
     /// 내 타격 연출·데미지 숫자는 로컬에서 즉시 처리하고, 보스에는 요청만 보낸다(CLAUDE.md 멀티플레이 규칙).
     /// </summary>
     public class SpoonAttack : MonoBehaviour
@@ -29,6 +31,9 @@ namespace Enzeun.Runtime
 
         [BoxGroup("참조"), SerializeField, Required, LabelText("조준 기준(카메라 받침)")]
         private Transform _aimOrigin;
+
+        [BoxGroup("참조"), SerializeField, Required, LabelText("성장")]
+        private PlayerGrowth _growth;
 
         [BoxGroup("참조"), SerializeField, LabelText("네트워크 (남에게 타격 소리 알림)")]
         private PlayerNetwork _network;
@@ -48,26 +53,41 @@ namespace Enzeun.Runtime
         [ShowInInspector, ReadOnly, LabelText("맞힌 횟수")]
         public int HitCount { get; private set; }
 
+        /// <summary>성장을 반영한 1타 기본 데미지(부위·그로기 배율 전).</summary>
+        public int BaseDamage => _combatData.BaseHitDamage + _growth.Stats.HitDamageBonus;
+
         private float _nextSwingTime;
+        private float _lastSwingTime = float.NegativeInfinity;
 
         private void OnDisable()
         {
             _nextSwingTime = 0f;
+            _lastSwingTime = float.NegativeInfinity;
         }
 
         private void Update()
         {
-            if (!_input.Intent.AttackPressed)
+            PlayerIntent intent = _input.Intent;
+            bool isClick = intent.AttackPressed;
+            float autoRate = _growth.Stats.AutoAttackRate;
+            bool isAuto = !isClick && intent.IsAttackHeld && autoRate > 0f;
+            if (!isClick && !isAuto)
             {
                 return;
             }
 
-            // 상한을 넘는 클릭은 모아 두지 않고 버린다.
+            // 상한을 넘는 클릭은 모아 두지 않고 버린다. 자동 공격은 마지막 타격에서 단계 간격이 지나야 한다.
             if (Time.time < _nextSwingTime)
             {
                 return;
             }
 
+            if (isAuto && Time.time < _lastSwingTime + 1f / autoRate)
+            {
+                return;
+            }
+
+            _lastSwingTime = Time.time;
             _nextSwingTime = Time.time + 1f / _combatData.MaxHitsPerSecond;
             Swing();
         }
@@ -101,8 +121,7 @@ namespace Enzeun.Runtime
                 return;
             }
 
-            int baseDamage = _spoon.Damage;
-            int shownDamage = hitbox.Boss.CalculateDamage(baseDamage, hitbox);
+            int shownDamage = hitbox.Boss.CalculateDamage(BaseDamage, hitbox, _growth.Stats);
 
             SetHitCount(HitCount + 1);
             SpawnDamageNumber(hit.point + hit.normal * 0.15f, shownDamage);
@@ -112,7 +131,7 @@ namespace Enzeun.Runtime
                 _network.SendHitSound(hit.point);
             }
 
-            hitbox.Boss.RequestHit(baseDamage, hitbox);
+            hitbox.Boss.RequestHit(shownDamage);
         }
 
         /// <summary>
@@ -138,7 +157,7 @@ namespace Enzeun.Runtime
             }
 
             // 부활은 쓰러진 사람의 컴퓨터가 정한다. 주인에게 타격을 알린다.
-            ragdoll.Owner.Network.RequestReviveHit(_aimOrigin.forward);
+            ragdoll.Owner.Network.RequestReviveHit(_aimOrigin.forward, _growth.Stats.ReviveHitReduction);
             return true;
         }
 

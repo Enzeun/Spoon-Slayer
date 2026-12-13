@@ -17,7 +17,27 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 65029f0d22fd305438cb162264bb081d, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 843463034896384
+    m_Localized: A spoon. You will not scratch a single scale.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463085228032
+    m_Localized: Look to the sky. It is the last thing you will see.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463085228033
+    m_Localized: Ice does not melt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463085228034
+    m_Localized: All things become ash.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463085228035
+    m_Localized: No one has ever cut me.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

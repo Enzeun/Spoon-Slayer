@@ -26,6 +26,22 @@ MonoBehaviour:
     m_Localized: Bearer of Mountains
     m_Metadata:
       m_Items: []
+  - m_Id: 843463387217920
+    m_Localized: Frost Giant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463471104000
+    m_Localized: Magma Giant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463471104001
+    m_Localized: Obsidian Giant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463471104002
+    m_Localized: Red Dragon
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

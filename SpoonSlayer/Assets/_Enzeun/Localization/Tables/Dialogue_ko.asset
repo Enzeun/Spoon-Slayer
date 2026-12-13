@@ -17,7 +17,29 @@ MonoBehaviour:
   m_SharedData: {fileID: 11400000, guid: 65029f0d22fd305438cb162264bb081d, type: 2}
   m_Metadata:
     m_Items: []
-  m_TableData: []
+  m_TableData:
+  - m_Id: 843463034896384
+    m_Localized: "\uC21F\uAC00\uB77D\uC774\uB77C. \uB0B4 \uBE44\uB298 \uD558\uB098
+      \uAE01\uC9C0 \uBABB\uD560 \uAC83\uC744."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463085228032
+    m_Localized: "\uD558\uB298\uC744 \uC6B0\uB7EC\uB7EC\uB77C. \uADF8\uAC83\uC774
+      \uB108\uD76C\uC758 \uB9C8\uC9C0\uB9C9 \uD48D\uACBD\uC774\uB2E4."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463085228033
+    m_Localized: "\uC5BC\uC74C\uC740 \uB179\uC9C0 \uC54A\uB294\uB2E4."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463085228034
+    m_Localized: "\uBAA8\uB4E0 \uAC83\uC740 \uC7AC\uAC00 \uB41C\uB2E4."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463085228035
+    m_Localized: "\uB098\uB97C \uAE4E\uC740 \uC790\uB294 \uC5C6\uC5C8\uB2E4."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

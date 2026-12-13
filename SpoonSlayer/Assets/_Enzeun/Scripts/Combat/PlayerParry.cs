@@ -10,7 +10,7 @@ namespace Enzeun.Runtime
     /// 우클릭 패링 입력 기록과 판정. GDD 원문 규칙:
     /// - 우클릭을 누르는 순간이 판정 창 안이면 패링 성공. 막기는 없다.
     /// - 판정은 각자 자기 화면에서 한다(온라인 지연 때문). 호스트는 공격이 떨어지는 시각만 알려 준다.
-    /// 판정 창 = [충돌 시각 - 판정 창, 충돌 시각 + 늦은 입력 허용].
+    /// 판정 창 = [충돌 시각 - 판정 창, 충돌 시각 + 늦은 입력 허용]. 두 값은 난이도마다 달라서 공격(BossStrike)이 들고 온다.
     /// 재입력 대기는 GDD에 없는 임시 규칙이다. 우클릭 연타로 패링을 때우지 못하게 한다.
     /// 성급한 패링(2026-12-11 사용자 결정): 판정 창이 열리기 전 ParryEarlyLockout초 안에 누른 적이 있으면
     /// (재입력 대기로 무시된 입력 포함) 창 안에서 다시 눌러도 실패.
@@ -75,10 +75,10 @@ namespace Enzeun.Runtime
         /// <summary>
         /// 충돌 시각 기준으로 패링이 성공했는지. 늦은 입력 허용 시간이 지난 뒤에 불러야 정확하다.
         /// </summary>
-        public bool IsParrySuccess(float impactTime)
+        public bool IsParrySuccess(float impactTime, float window, float lateGrace)
         {
-            float windowStart = impactTime - _combatData.ParryWindow;
-            float windowEnd = impactTime + _combatData.ParryLateGrace;
+            float windowStart = impactTime - window;
+            float windowEnd = impactTime + lateGrace;
             LastResultWasEarly = HasPressBetween(windowStart - _combatData.ParryEarlyLockout, windowStart);
             if (LastResultWasEarly)
             {

@@ -33,6 +33,14 @@ namespace Enzeun.Runtime
         [ShowInInspector, ReadOnly, LabelText("수직 속도")]
         public float VerticalVelocity { get; private set; }
 
+        /// <summary>점프 높이 배율(성장 "높이 뛰기"). 판이 시작될 때 PlayerGrowth가 정한다.</summary>
+        public float JumpHeightMultiplier { get; private set; } = 1f;
+
+        public void SetJumpHeightMultiplier(float multiplier)
+        {
+            JumpHeightMultiplier = Mathf.Max(0.1f, multiplier);
+        }
+
         /// <summary>마지막으로 착지할 때 떨어지던 속도(양수, m/s). 착지 연출이 세기를 정할 때 쓴다.</summary>
         [ShowInInspector, ReadOnly, LabelText("마지막 착지 속도")]
         public float LastLandingSpeed { get; private set; }
@@ -70,7 +78,7 @@ namespace Enzeun.Runtime
             if (IsGrounded && intent.JumpPressed)
             {
                 // v = √(2gh). 중력은 음수라 -2를 곱한다. 올라갈 때는 기본 중력이라 점프 높이가 그대로 맞는다.
-                VerticalVelocity = Mathf.Sqrt(_data.JumpHeight * -2f * _data.Gravity);
+                VerticalVelocity = Mathf.Sqrt(_data.JumpHeight * JumpHeightMultiplier * -2f * _data.Gravity);
             }
 
             // 떨어질 때만 중력을 키워 정점에서 둥둥 뜨는 느낌을 없앤다.

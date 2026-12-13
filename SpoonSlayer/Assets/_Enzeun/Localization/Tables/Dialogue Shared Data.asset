@@ -14,7 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
   m_TableCollectionName: Dialogue
   m_TableCollectionNameGuidString: 65029f0d22fd305438cb162264bb081d
-  m_Entries: []
+  m_Entries:
+  - m_Id: 843463034896384
+    m_Key: dialogue.reddragon.taunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463085228032
+    m_Key: dialogue.reddragon.phase2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463085228033
+    m_Key: dialogue.frostgiant.taunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463085228034
+    m_Key: dialogue.magmagiant.taunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463085228035
+    m_Key: dialogue.obsidiangiant.taunt
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

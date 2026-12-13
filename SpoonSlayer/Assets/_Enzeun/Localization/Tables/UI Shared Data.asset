@@ -159,6 +159,278 @@ MonoBehaviour:
     m_Key: ui.menu.status.disconnected
     m_Metadata:
       m_Items: []
+  - m_Id: 711864511332352
+    m_Key: ui.difficulty.casual
+    m_Metadata:
+      m_Items: []
+  - m_Id: 711864825905152
+    m_Key: ui.difficulty.hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 711865077563392
+    m_Key: ui.difficulty.korean
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976000
+    m_Key: ui.menu.difficulty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976001
+    m_Key: ui.menu.status.inmatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976002
+    m_Key: ui.lobby.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976003
+    m_Key: ui.lobby.difficulty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976004
+    m_Key: ui.lobby.currency
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976005
+    m_Key: ui.lobby.aborted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976006
+    m_Key: ui.lobby.party
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976007
+    m_Key: ui.lobby.member.info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976008
+    m_Key: ui.lobby.host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976009
+    m_Key: ui.lobby.boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976010
+    m_Key: ui.lobby.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976011
+    m_Key: ui.lobby.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976012
+    m_Key: ui.lobby.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976013
+    m_Key: ui.lobby.skilltree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976014
+    m_Key: ui.lobby.invite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976015
+    m_Key: ui.lobby.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976016
+    m_Key: ui.skill.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976017
+    m_Key: ui.skill.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976018
+    m_Key: ui.skill.currency
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976019
+    m_Key: ui.skill.tier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976020
+    m_Key: ui.skill.spoon.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976021
+    m_Key: ui.skill.spoon.max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976022
+    m_Key: ui.skill.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976023
+    m_Key: ui.skill.state.cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976024
+    m_Key: ui.skill.state.max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976025
+    m_Key: ui.skill.state.tier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976026
+    m_Key: ui.skill.state.previous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976027
+    m_Key: ui.skill.upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976028
+    m_Key: ui.skill.branch.attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976029
+    m_Key: ui.skill.branch.parry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976030
+    m_Key: ui.skill.branch.survival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976031
+    m_Key: ui.skill.grip.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976032
+    m_Key: ui.skill.grip.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976033
+    m_Key: ui.skill.damage.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976034
+    m_Key: ui.skill.damage.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976035
+    m_Key: ui.skill.auto.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976036
+    m_Key: ui.skill.auto.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976037
+    m_Key: ui.skill.weak.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976038
+    m_Key: ui.skill.weak.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976039
+    m_Key: ui.skill.groggy.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976040
+    m_Key: ui.skill.groggy.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976041
+    m_Key: ui.skill.groggytime.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976042
+    m_Key: ui.skill.groggytime.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976043
+    m_Key: ui.skill.groggydmg.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976044
+    m_Key: ui.skill.groggydmg.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976045
+    m_Key: ui.skill.hp.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976046
+    m_Key: ui.skill.hp.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976047
+    m_Key: ui.skill.getup.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976048
+    m_Key: ui.skill.getup.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976049
+    m_Key: ui.skill.cpr.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976050
+    m_Key: ui.skill.cpr.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976051
+    m_Key: ui.result.reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976052
+    m_Key: ui.result.tierunlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976053
+    m_Key: ui.result.tolobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976054
+    m_Key: ui.hud.groggy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466096738304
+    m_Key: ui.result.dragonspoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466151264256
+    m_Key: ui.skill.jump.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466151264257
+    m_Key: ui.skill.jump.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458560
+    m_Key: ui.skill.resist.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458561
+    m_Key: ui.skill.resist.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458562
+    m_Key: ui.skill.dive.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458563
+    m_Key: ui.skill.dive.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458564
+    m_Key: ui.skill.fling.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458565
+    m_Key: ui.skill.fling.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458566
+    m_Key: ui.skill.branch.fun
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37693f59b5c44524cb2cc522fff73fa3, type: 3}
+  m_Name: BossData_FrostGiant
+  m_EditorClassIdentifier: Assembly-CSharp::Enzeun.SO.BossData
+  _displayName:
+    m_TableReference:
+      m_TableCollectionName: GUID:57250997391cba84d9d4d8d1f4c584b7
+    m_TableEntryReference:
+      m_KeyId: 843463387217920
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _bossId: frostgiant
+  _sceneName: Prototype_Combat
+  _maxHp: 2600
+  _clearReward: 180
+  _firstStompDelay: 5
+  _stompIntervalMin: 6
+  _stompIntervalMax: 10
+  _stompRaiseDuration: 1.15
+  _stompRaiseHeight: 5
+  _stompSlamDuration: 0.25
+  _stompRadius: 9
+  _stompRecoverDuration: 1
+  _stompWeight: 1
+  _comboWeight: 1.5
+  _offBeatWeight: 1
+  _escapeWeight: 1
+  _comboCountMin: 2
+  _comboCountMax: 3
+  _comboReraiseDuration: 0.8
+  _offBeatFeintDuration: 0.55
+  _offBeatPauseMin: 0
+  _offBeatPauseMax: 0.6
+  _escapeWarnDuration: 2
+  _escapeRadius: 16
+  _sweepWeight: 0
+  _breathWeight: 0
+  _diveWeight: 0
+  _wipeWeight: 0
+  _flightPhaseHpRatio: 0
+  _sweepRaiseDuration: 1.2
+  _sweepWarnDuration: 0.9
+  _sweepRadius: 15
+  _breathRaiseDuration: 1.2
+  _breathWarnDuration: 1.6
+  _breathRadius: 7
+  _diveRaiseDuration: 2
+  _diveRadius: 9
+  _diveGroggyMultiplier: 2
+  _diveLandedDuration: 5
+  _wipeRaiseDuration: 1.5
+  _wipeWarnDuration: 4
+  _introLine:
+    m_TableReference:
+      m_TableCollectionName: GUID:65029f0d22fd305438cb162264bb081d
+    m_TableEntryReference:
+      m_KeyId: 843463085228033
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _phaseTwoLine:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _tint: {r: 0.62, g: 0.82, b: 1, a: 1}
+  _emissionTint: {r: 0.3, g: 0.8, b: 2, a: 1}
+  _isFinalBoss: 0
+  _kneelDuration: 0.6
+  _kneelDepth: 10
+  _kneelPitch: 40
+  references:
+    version: 2
+    RefIds: []

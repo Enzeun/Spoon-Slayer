@@ -2,11 +2,11 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using MoreMountains.Feedbacks;
+using Enzeun.SO;
 using Sirenix.OdinInspector;
 using Unity.Cinemachine;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Enzeun.Runtime
 {
@@ -28,7 +28,7 @@ namespace Enzeun.Runtime
     /// 멀티플레이:
     /// - 호스트가 접속한 사람마다 플레이어를 만든다(씬을 다시 불러도 다시 만든다).
     /// - 승패는 동기화된 보스 상태·플레이어 다운으로 각자 화면에서 판단한다(같은 값을 보므로 결과가 같다).
-    /// - 다시 하기는 호스트만 누를 수 있고, 모두의 숟가락 강화를 맞춘 뒤 씬을 다시 불러온다.
+    /// - 판이 끝나면 호스트가 대기실로 돌아간다. 보상은 각자 자기 컴퓨터에서 받아 저장한다(개인 기록).
     /// </summary>
     public class MatchManager : NetworkBehaviour
     {
@@ -37,8 +37,8 @@ namespace Enzeun.Runtime
         [BoxGroup("참조"), SerializeField, Required, LabelText("보스")]
         private BossController _boss;
 
-        [BoxGroup("참조"), SerializeField, Required, LabelText("보스 자세")]
-        private BossVisual _bossVisual;
+        [BoxGroup("참조"), SerializeField, Required, LabelText("보스 몸")]
+        private BossBody _bossBody;
 
         [BoxGroup("처치 연출"), SerializeField, Required, LabelText("클로즈업 카메라")]
         private CinemachineCamera _closeUpCamera;
@@ -108,7 +108,7 @@ namespace Enzeun.Runtime
                 _bossDeathFeedbacks.PlayFeedbacks();
             }
 
-            _bossVisual.FallAsync(destroyCancellationToken).Forget();
+            _bossBody.FallAsync(destroyCancellationToken).Forget();
             FinishAsync(MatchState.Victory, destroyCancellationToken).Forget();
         }
 
@@ -117,6 +117,7 @@ namespace Enzeun.Runtime
             // 슬로우 중에도 같은 시간 뒤에 뜨도록 실제 시간으로 기다린다.
             await UniTask.Delay(TimeSpan.FromSeconds(_resultDelay), DelayType.Realtime, cancellationToken: ct);
             SetPlayerInputEnabled(false);
+            GrantReward(result);
             SetState(result);
         }
 
@@ -231,59 +232,72 @@ namespace Enzeun.Runtime
 
         #endregion
 
-        #region Restart
+        #region Lobby
 
-        [BoxGroup("다시 하기"), SerializeField, LabelText("씬 다시 불러오기까지(실제 초)"), MinValue(0f)]
-        [Tooltip("모두가 숟가락 강화 메시지를 받은 뒤 씬을 불러오도록 잠깐 기다린다.")]
-        private float _restartDelay = 0.3f;
-
-        /// <summary>다시 하기를 누를 수 있는지. 호스트만 된다.</summary>
-        public bool CanRestart => IsServer;
+        /// <summary>대기실로 돌아가기를 누를 수 있는지. 호스트만 된다.</summary>
+        public bool CanReturnToLobby => IsServer;
 
         /// <summary>
-        /// 같은 씬을 다시 불러 새 판을 시작한다(호스트만). 숟가락 재질은 <see cref="SpoonProgress"/>로 이어진다.
+        /// 대기실로 돌아간다(호스트만). GDD(확정 2026-12-11): 판이 끝나면 대기실로 돌아가고, 다시 하기·강화는 대기실에서 한다.
         /// </summary>
-        /// <param name="isUpgrade">모두 숟가락을 한 단계 올리고 시작할지.</param>
-        public void Restart(bool isUpgrade)
+        public void ReturnToLobby()
         {
-            if (!IsServer)
+            if (!IsServer || NetworkSession.Instance == null)
             {
                 return;
             }
 
-            RestartRpc(isUpgrade);
-            LoadSceneAsync(destroyCancellationToken).Forget();
+            ReturnToLobbyRpc();
+            NetworkSession.Instance.LoadLobbyScene();
         }
 
         [Rpc(SendTo.Everyone)]
-        private void RestartRpc(bool isUpgrade)
+        private void ReturnToLobbyRpc()
         {
+            // 처치 슬로우가 남아 있지 않게 되돌린다.
             Time.timeScale = 1f;
-
-            PlayerCombatant local = PlayerCombatant.Local;
-            if (local == null)
-            {
-                return;
-            }
-
-            PlayerSpoon spoon = local.Spoon;
-            Enzeun.SO.SpoonMaterial next = spoon.Material;
-            if (isUpgrade)
-            {
-                Enzeun.SO.SpoonMaterial upgraded = spoon.Data.GetNextMaterial(spoon.Material);
-                if (upgraded != Enzeun.SO.SpoonMaterial.None)
-                {
-                    next = upgraded;
-                }
-            }
-
-            SpoonProgress.Carry(next);
         }
 
-        private async UniTaskVoid LoadSceneAsync(CancellationToken ct)
+        #endregion
+
+        #region Reward
+
+        /// <summary>이번 판에 받은 보상(숟가락 조각). 결과 화면이 보여 준다.</summary>
+        public int LastReward { get; private set; }
+
+        /// <summary>이번 판에서 이 보스를 처음 깼는지(새 Tier·다음 보스 해금).</summary>
+        public bool IsFirstClear { get; private set; }
+
+        /// <summary>
+        /// 각자 자기 컴퓨터에서 보상을 받는다(개인 기록). GDD(확정 2026-12-11):
+        /// - 이긴 판: 보스 처치 보상. 이미 깬 보스도 줄지 않는다.
+        /// - 진 판: 보스 체력을 깎은 비율만큼.
+        /// - 중간에 나간 판은 보상이 없다(이 함수까지 오지 않는다).
+        /// 난이도 보상 배율은 GDD 미결정이라 임시값(DifficultyData).
+        /// </summary>
+        private void GrantReward(MatchState result)
         {
-            await UniTask.Delay(TimeSpan.FromSeconds(_restartDelay), DelayType.Realtime, cancellationToken: ct);
-            NetworkManager.SceneManager.LoadScene(SceneManager.GetActiveScene().name, LoadSceneMode.Single);
+            BossData data = _boss.Data;
+            float multiplier = _boss.Difficulty != null ? _boss.Difficulty.RewardMultiplier : 1f;
+            float ratio = 1f;
+            if (result != MatchState.Victory)
+            {
+                ratio = 1f - (float)_boss.Hp / _boss.MaxHp;
+            }
+
+            LastReward = Mathf.FloorToInt(data.ClearReward * multiplier * Mathf.Clamp01(ratio));
+            IsFirstClear = result == MatchState.Victory && PlayerProgress.MarkBossCleared(data.BossId);
+            PlayerProgress.AddCurrency(LastReward);
+
+            // 깨고 대기실로 돌아가면 다음 보스가 기본으로 선택돼 있다(GDD 확정). 목록 끝이면 대기실이 마지막 보스로 자른다.
+            if (IsServer && result == MatchState.Victory)
+            {
+                RoomSettings.SetSelectedBoss(RoomSettings.SelectedBossIndex + 1);
+            }
+
+#if UNITY_EDITOR
+            Debug.Log($"[MatchManager] : 보상 {LastReward}, 처음 깸 {IsFirstClear}, 보유 {PlayerProgress.Currency}");
+#endif
         }
 
         #endregion

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ba8fddbaecb99943a84b81c870cb794, type: 3}
+  m_Name: Difficulty_Korean
+  m_EditorClassIdentifier: Assembly-CSharp::Enzeun.SO.DifficultyData
+  _difficulty: 3
+  _displayName:
+    m_TableReference:
+      m_TableCollectionName: GUID:980f3e717d13cf74f8898d9d839e5a30
+    m_TableEntryReference:
+      m_KeyId: 711865077563392
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _rewardMultiplier: 2
+  _attackIntervalMin: 1.5
+  _attackIntervalMax: 3
+  _parryWindow: 0.25
+  _parryLateGrace: 0.04
+  _groggyMax: 1000
+  _parryFailPenalty: 100
+  _groggyDecayPerSecond: 35
+  _enrageHpRatio: 0.3
+  _enrageIntervalMultiplier: 0.5
+  _enrageComboWeightMultiplier: 4
+  _enrageComboExtra: 2
+  _allowWipe: 1
+  references:
+    version: 2
+    RefIds: []

@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Enzeun.SO;
 using MoreMountains.Feedbacks;
 using Sirenix.OdinInspector;
 using TMPro;
@@ -33,6 +34,10 @@ namespace Enzeun.Runtime
             _boss.HpChanged += OnBossHpChanged;
             _boss.TotalHitsChanged += OnTotalHitsChanged;
             _boss.StateChanged += OnBossStateChanged;
+            _boss.GroggyChanged += OnGroggyChanged;
+            _boss.EnragedChanged += OnEnragedChanged;
+            _boss.DataResolved += OnBossDataResolved;
+            _boss.PhaseChanged += OnBossPhaseChanged;
             _match.StateChanged += OnMatchStateChanged;
             _stomp.ParryBlamed += OnParryBlamed;
             PlayerCombatant.LocalChanged += OnLocalPlayerChanged;
@@ -44,6 +49,10 @@ namespace Enzeun.Runtime
             _boss.HpChanged -= OnBossHpChanged;
             _boss.TotalHitsChanged -= OnTotalHitsChanged;
             _boss.StateChanged -= OnBossStateChanged;
+            _boss.GroggyChanged -= OnGroggyChanged;
+            _boss.EnragedChanged -= OnEnragedChanged;
+            _boss.DataResolved -= OnBossDataResolved;
+            _boss.PhaseChanged -= OnBossPhaseChanged;
             _match.StateChanged -= OnMatchStateChanged;
             _stomp.ParryBlamed -= OnParryBlamed;
             PlayerCombatant.LocalChanged -= OnLocalPlayerChanged;
@@ -58,6 +67,18 @@ namespace Enzeun.Runtime
             RefreshAll();
             _popupGroup.alpha = 0f;
             _blameGroup.alpha = 0f;
+            if (_bossLineGroup != null)
+            {
+                _bossLineGroup.alpha = 0f;
+            }
+
+            ShowBossLine(_boss.Data.IntroLine, _introLineDelay);
+        }
+
+        /// <summary>변형 보스(같은 씬을 쓰는 다른 보스)면 접속 직후 이름이 바뀐다.</summary>
+        private void OnBossDataResolved(BossData data)
+        {
+            _bossName.StringReference = data.DisplayName;
         }
 
         private void OnLocalPlayerChanged(PlayerCombatant prev, PlayerCombatant next)
@@ -111,6 +132,7 @@ namespace Enzeun.Runtime
             RefreshPlayerHp();
             RefreshMyHits();
             RefreshSpoon();
+            RefreshGroggy();
         }
 
         private void OnBossHpChanged(int prev, int next)
@@ -168,12 +190,12 @@ namespace Enzeun.Runtime
         {
             _bossHpFill.fillAmount = (float)_boss.Hp / _boss.MaxHp;
 
-            // 남은 체력을 지금 내 숟가락 1타 데미지로 나눈 값. 그로기·약점 배율은 넣지 않는다.
+            // 남은 체력을 지금 내 1타 데미지(성장 포함)로 나눈 값. 그로기·약점 배율은 넣지 않는다.
             // 내 플레이어가 아직 없으면 1로 센다.
             int damage = 1;
             if (_player != null)
             {
-                damage = Mathf.Max(1, _player.Spoon.Damage);
+                damage = Mathf.Max(1, _player.Attack.BaseDamage);
             }
 
             int remaining = Mathf.CeilToInt((float)_boss.Hp / damage);
@@ -183,6 +205,40 @@ namespace Enzeun.Runtime
         private void RefreshTotalHits()
         {
             SetArgument(_totalHits, _boss.TotalHits);
+        }
+
+        #endregion
+
+        #region Groggy
+
+        [BoxGroup("그로기 수치"), SerializeField, Required, LabelText("그로기 바 (Filled)")]
+        private Image _groggyFill;
+
+        [BoxGroup("그로기 수치"), SerializeField, LabelText("쌓이는 중 색")]
+        private Color _groggyColor = new Color(1f, 0.78f, 0.2f);
+
+        [BoxGroup("그로기 수치"), SerializeField, LabelText("그로기 중 색")]
+        private Color _groggyActiveColor = new Color(1f, 0.35f, 0.15f);
+
+        private void OnGroggyChanged(float prev, float next)
+        {
+            RefreshGroggy();
+        }
+
+        private void RefreshGroggy()
+        {
+            // 그로기 중에는 바를 가득 채운 채 색만 바꾼다(끝나면 0으로 돌아간다).
+            bool isGroggy = _boss.State == BossState.Groggy;
+            _groggyFill.fillAmount = isGroggy ? 1f : _boss.Groggy / _boss.GroggyMax;
+            _groggyFill.color = isGroggy ? _groggyActiveColor : _groggyColor;
+        }
+
+        private void OnEnragedChanged(bool prev, bool next)
+        {
+            if (next)
+            {
+                ShowPopup("combat.boss.enrage");
+            }
         }
 
         #endregion
@@ -266,6 +322,8 @@ namespace Enzeun.Runtime
             {
                 ShowPopup("combat.boss.groggy");
             }
+
+            RefreshGroggy();
         }
 
         private void OnPlayerDownChanged(bool prev, bool next)
@@ -311,7 +369,7 @@ namespace Enzeun.Runtime
         [BoxGroup("실패 범인 (제안)"), SerializeField, Required, LabelText("범인 그룹")]
         private CanvasGroup _blameGroup;
 
-        [BoxGroup("실패 범인 (제안)"), SerializeField, Required, LabelText("범인 문구 {0}")]
+        [BoxGroup("실패 범인 (제안)"), SerializeField, Required, LabelText("실패 문구 {0} (패링 실패마다)")]
         private LocalizeStringEvent _blame;
 
         [BoxGroup("실패 범인 (제안)"), SerializeField, LabelText("보이는 시간(초)"), MinValue(0f)]
@@ -355,6 +413,58 @@ namespace Enzeun.Runtime
                 .AppendInterval(_blameHold)
                 .Append(_blameGroup.DOFade(0f, 0.3f))
                 .SetUpdate(true)
+                .SetLink(gameObject);
+        }
+
+        #endregion
+
+        #region BossLine
+
+        [BoxGroup("보스 대사 (선택)"), SerializeField, LabelText("대사 그룹")]
+        private CanvasGroup _bossLineGroup;
+
+        [BoxGroup("보스 대사 (선택)"), SerializeField, LabelText("대사 문구")]
+        private LocalizeStringEvent _bossLine;
+
+        [BoxGroup("보스 대사 (선택)"), SerializeField, LabelText("등장 대사까지(초)"), MinValue(0f)]
+        private float _introLineDelay = 1.5f;
+
+        [BoxGroup("보스 대사 (선택)"), SerializeField, LabelText("보이는 시간(초)"), MinValue(0f)]
+        private float _bossLineHold = 3.5f;
+
+        private Sequence _bossLineTween;
+
+        private void OnBossPhaseChanged(int prev, int next)
+        {
+            if (next >= 2)
+            {
+                ShowBossLine(_boss.Data.PhaseTwoLine, 0f);
+            }
+        }
+
+        /// <summary>
+        /// 보스 대사를 화면 아래에 잠깐 띄운다. 보스는 진지하게 연기한다(GDD 톤). 대사가 비어 있거나 UI가 없으면 아무것도 안 한다.
+        /// </summary>
+        private void ShowBossLine(UnityEngine.Localization.LocalizedString line, float delay)
+        {
+            if (_bossLine == null || _bossLineGroup == null || line == null || line.IsEmpty)
+            {
+                return;
+            }
+
+            if (_bossLineTween != null && _bossLineTween.IsActive())
+            {
+                _bossLineTween.Kill();
+            }
+
+            _bossLine.StringReference = line;
+            _bossLine.gameObject.SetActive(true);
+            _bossLineGroup.alpha = 0f;
+            _bossLineTween = DOTween.Sequence()
+                .AppendInterval(delay)
+                .Append(_bossLineGroup.DOFade(1f, 0.4f))
+                .AppendInterval(_bossLineHold)
+                .Append(_bossLineGroup.DOFade(0f, 0.6f))
                 .SetLink(gameObject);
         }
 

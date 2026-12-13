@@ -31,6 +31,14 @@ MonoBehaviour:
     m_Key: combat.parry.blame
     m_Metadata:
       m_Items: []
+  - m_Id: 712032879083520
+    m_Key: combat.boss.enrage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843464603566080
+    m_Key: combat.player.dodged
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

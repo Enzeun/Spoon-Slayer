@@ -29,12 +29,34 @@ namespace Enzeun.Runtime
         [ShowInInspector, ReadOnly, LabelText("다운")]
         public bool IsDown { get; private set; }
 
-        public int MaxHp => _data.MaxHp;
+        /// <summary>성장 보너스가 붙은 최대 체력. 판이 시작될 때 정해진다.</summary>
+        [ShowInInspector, ReadOnly, LabelText("최대 체력")]
+        public int MaxHp { get; private set; }
+
+        /// <summary>성장 없는 기본 최대 체력(PlayerData).</summary>
+        public int BaseMaxHp => _data.MaxHp;
 
         private void Awake()
         {
-            Hp = _data.MaxHp;
+            MaxHp = _data.MaxHp;
+            Hp = MaxHp;
             IsDown = false;
+        }
+
+        /// <summary>
+        /// 최대 체력을 정한다(성장 "최대 체력"). <paramref name="isRefill"/>면 체력도 가득 채운다.
+        /// </summary>
+        public void SetMaxHp(int maxHp, bool isRefill)
+        {
+            MaxHp = Mathf.Max(1, maxHp);
+            if (isRefill)
+            {
+                SetHp(MaxHp);
+            }
+            else if (Hp > MaxHp)
+            {
+                SetHp(MaxHp);
+            }
         }
 
         public void TakeDamage(int damage)
@@ -61,7 +83,7 @@ namespace Enzeun.Runtime
                 return;
             }
 
-            SetHp(Mathf.Max(1, Mathf.RoundToInt(_data.MaxHp * _data.ReviveHpRatio)));
+            SetHp(Mathf.Max(1, Mathf.RoundToInt(MaxHp * _data.ReviveHpRatio)));
             SetDown(false);
         }
 
@@ -76,7 +98,7 @@ namespace Enzeun.Runtime
 
         private void SetHp(int hp)
         {
-            int next = Mathf.Clamp(hp, 0, _data.MaxHp);
+            int next = Mathf.Clamp(hp, 0, MaxHp);
             if (Hp == next)
             {
                 return;

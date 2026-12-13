@@ -34,6 +34,11 @@ namespace Enzeun.Runtime
 
         private void OnEnable()
         {
+            if (_motor == null)
+            {
+                _motor = GetComponent<PlayerMotor>();
+            }
+
             if (!Registered.Contains(this))
             {
                 Registered.Add(this);
@@ -116,11 +121,35 @@ namespace Enzeun.Runtime
         [BoxGroup("참조"), SerializeField, Required, LabelText("네트워크")]
         private PlayerNetwork _network;
 
+        [BoxGroup("참조"), SerializeField, Required, LabelText("성장")]
+        private PlayerGrowth _growth;
+
         [BoxGroup("참조"), SerializeField, LabelText("패링 성공 피드백 (Feel)")]
         private MMF_Player _parryFeedbacks;
 
         [BoxGroup("참조"), SerializeField, LabelText("성급한 패링 실패 피드백 (Feel, 나만)")]
         private MMF_Player _parryEarlyFeedbacks;
+
+        [BoxGroup("참조"), SerializeField, LabelText("피함 피드백 (Feel, 나만, 선택)")]
+        [Tooltip("꼬리 휩쓸기를 점프로 넘거나 불바다를 엄폐물 뒤에서 버텼을 때.")]
+        private MMF_Player _dodgeFeedbacks;
+
+        private PlayerMotor _motor;
+
+        /// <summary>땅에서 떨어져 있는지(점프 중). 꼬리 휩쓸기 판정용.</summary>
+        public bool IsAirborne => _motor != null && !_motor.IsGrounded;
+
+        /// <summary>서 있는 플레이어인지(다운·날아가는 중이 아님). 호스트가 브레스·급강하 목표를 고를 때 쓴다(남의 플레이어도 됨).</summary>
+        public bool IsStanding => isActiveAndEnabled && !_health.IsDown && !_ragdoll.IsFlung;
+
+        /// <summary>꼬리·불바다를 피했다. 내 화면에서만 부른다.</summary>
+        public void NotifyDodged()
+        {
+            if (_dodgeFeedbacks != null)
+            {
+                _dodgeFeedbacks.PlayFeedbacks();
+            }
+        }
 
         /// <summary>패링 성공 횟수가 바뀔 때만 발생한다(이전, 다음). HUD 문구용.</summary>
         public event Action<int, int> ParrySuccessCountChanged;
@@ -139,6 +168,7 @@ namespace Enzeun.Runtime
         public PlayerSpoon Spoon => _spoon;
         public SpoonAttack Attack => _attack;
         public PlayerNetwork Network => _network;
+        public PlayerGrowth Growth => _growth;
 
         /// <summary>발 구르기 판정 대상인지. 내 플레이어만, 이미 날아가는 중이거나 다운이면 빠진다.</summary>
         public bool CanReceiveStomp => IsLocal && isActiveAndEnabled && !_health.IsDown && !_ragdoll.IsFlung;
@@ -150,10 +180,11 @@ namespace Enzeun.Runtime
         /// <param name="impactCenter">발이 떨어진 곳.</param>
         /// <param name="impactTime">발이 땅에 닿은 시각(Time.time).</param>
         /// <param name="isUnderFoot">발에 깔렸는지. 깔리면 패링해도 날아간다(임시 규칙).</param>
-        /// <param name="isParryable">패링할 수 있는 공격인지. 회피 공격(false)은 범위 안이면 무조건 날아간다.</param>
-        public bool ResolveStomp(Vector3 impactCenter, float impactTime, bool isUnderFoot, bool isParryable)
+        /// <param name="strike">공격 정보. 패링할 수 없는 공격(회피)은 범위 안이면 무조건 날아간다. 판정 창은 난이도 값.</param>
+        public bool ResolveStomp(Vector3 impactCenter, float impactTime, bool isUnderFoot, BossStrike strike)
         {
-            bool isParried = isParryable && !isUnderFoot && _parry.IsParrySuccess(impactTime);
+            bool isParryable = strike.IsParryable;
+            bool isParried = isParryable && !isUnderFoot && _parry.IsParrySuccess(impactTime, strike.WarnDuration, strike.LateGrace);
             if (isParried)
             {
                 SetParrySuccessCount(ParrySuccessCount + 1);
@@ -171,8 +202,20 @@ namespace Enzeun.Runtime
                 _parryEarlyFeedbacks.PlayFeedbacks();
             }
 
-            _health.TakeDamage(_combatData.ParryFailDamage);
-            _ragdoll.Fling(this, CalculateKnockback(impactCenter));
+            PlayerStats stats = _growth.Stats;
+            int damage = _combatData.ParryFailDamage;
+            if (strike.Pattern == BossAttackPattern.Wipe)
+            {
+                // 코리안 즉사기: 엄폐하지 못하면 바로 다운(피해 감소 무시).
+                damage = int.MaxValue / 2;
+            }
+            else if (!isParryable)
+            {
+                damage = Mathf.Max(1, Mathf.RoundToInt(damage * (1f - stats.HazardResist)));
+            }
+
+            _health.TakeDamage(damage);
+            _ragdoll.Fling(this, CalculateKnockback(impactCenter) * stats.FlingMultiplier);
             SetFlungCount(FlungCount + 1);
             return false;
         }
@@ -215,20 +258,28 @@ namespace Enzeun.Runtime
         [ShowInInspector, ReadOnly, LabelText("부활 진행")]
         public int ReviveProgress { get; private set; }
 
+        private int _reviveReduction;
+
+        /// <summary>일어나는 데 필요한 동료 타격 수. 이번 다운 동안 때린 사람 중 가장 큰 성장 값을 쓴다.</summary>
+        public int RequiredReviveHits => Mathf.Max(2, _playerData.ReviveHits - _reviveReduction);
+
         /// <summary>
         /// 동료가 쓰러진 나를 숟가락으로 때렸다. 정해진 수를 채우면 일어난다.
         /// </summary>
-        public void ReceiveReviveHit()
+        public void ReceiveReviveHit(int hitReduction)
         {
+            // 살리는 사람의 "숟가락 심폐소생" 성장만큼 필요한 타수를 줄인다(최소 2타).
+            _reviveReduction = Mathf.Max(_reviveReduction, hitReduction);
             if (!_health.IsDown)
             {
                 return;
             }
 
             SetReviveProgress(ReviveProgress + 1);
-            if (ReviveProgress >= _playerData.ReviveHits)
+            if (ReviveProgress >= RequiredReviveHits)
             {
                 SetReviveProgress(0);
+                _reviveReduction = 0;
                 _health.Revive();
             }
         }

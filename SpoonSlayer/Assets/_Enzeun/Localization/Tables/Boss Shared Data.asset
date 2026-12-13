@@ -23,6 +23,22 @@ MonoBehaviour:
     m_Key: boss.rockgiant.title
     m_Metadata:
       m_Items: []
+  - m_Id: 843463387217920
+    m_Key: boss.frostgiant.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463471104000
+    m_Key: boss.magmagiant.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463471104001
+    m_Key: boss.obsidiangiant.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843463471104002
+    m_Key: boss.reddragon.name
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

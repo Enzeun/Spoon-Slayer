@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ba8fddbaecb99943a84b81c870cb794, type: 3}
+  m_Name: Difficulty_Hard
+  m_EditorClassIdentifier: Assembly-CSharp::Enzeun.SO.DifficultyData
+  _difficulty: 2
+  _displayName:
+    m_TableReference:
+      m_TableCollectionName: GUID:980f3e717d13cf74f8898d9d839e5a30
+    m_TableEntryReference:
+      m_KeyId: 711864825905152
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  _rewardMultiplier: 1.5
+  _attackIntervalMin: 2.5
+  _attackIntervalMax: 4
+  _parryWindow: 0.35
+  _parryLateGrace: 0.05
+  _groggyMax: 700
+  _parryFailPenalty: 100
+  _groggyDecayPerSecond: 25
+  _enrageHpRatio: 0.3
+  _enrageIntervalMultiplier: 0.6
+  _enrageComboWeightMultiplier: 2
+  _enrageComboExtra: 1
+  references:
+    version: 2
+    RefIds: []

@@ -130,10 +130,15 @@ namespace Enzeun.Runtime
             AimRagdollCamera(velocity);
             SetFlung(true);
 
+            // 성장 "빨리 일어나기": 일어나는 최대 시간을 줄인다(내 플레이어만 여기로 온다).
+            _recoverTimeMultiplier = owner != null && owner.Growth != null ? owner.Growth.Stats.RecoverTimeMultiplier : 1f;
+
             CancelFling();
             _flingCts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
             RecoverAsync(_flingCts.Token).Forget();
         }
+
+        private float _recoverTimeMultiplier = 1f;
 
         /// <summary>
         /// 다른 사람의 플레이어: 주인이 보낸 시작 위치·속도로 래그돌만 날린다. 카메라·조작·일어나기는 건드리지 않는다.
@@ -217,7 +222,8 @@ namespace Enzeun.Runtime
 
             // 멈추거나 최대 시간이 지나면 일어난다.
             // 람다: 이번 날아가기의 시작 시각(startTime)을 캡처해야 해서 쓴다.
-            await UniTask.WaitUntil(() => IsSettled() || Time.time - startTime >= _data.RagdollMaxDuration, cancellationToken: ct);
+            float maxDuration = Mathf.Max(_data.RagdollMinDuration, _data.RagdollMaxDuration * _recoverTimeMultiplier);
+            await UniTask.WaitUntil(() => IsSettled() || Time.time - startTime >= maxDuration, cancellationToken: ct);
 
             // 다운이면 부활할 때까지 누워 있는다.
             await UniTask.WaitUntil(IsNotDown, cancellationToken: ct);

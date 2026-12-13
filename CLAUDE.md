@@ -74,7 +74,26 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 - 친구 테스트 안내·관찰 시트: `Docs/친구테스트_안내.md`.
 - ESC 메뉴·설정(2026-12-11): `EscMenuView`(감도·볼륨·첫 화면으로, 입력 에셋 `UI/Pause`), 설정 저장 `GameSettings`(PlayerPrefs, 볼륨은 믹서 파라미터 직접), 첫 판 조작 힌트 `ControlsHintView`, 끊김 안내(`SessionExitReason` → 첫 화면 문구). 작업메모 17절.
 - 코드 점검·최적화(2026-12-11): 보스 처치 중 날아가기 버그 수정, HUD 같은 값 다시 안 그림, 데미지 숫자 풀링, 사운드 풀 32. 작업메모 18절.
-- 아직 없는 것: asmdef(지금은 Assembly-CSharp), 대기실(2026-12-11 결정: 시작 전 모이기, 판 도중 참가 불가, 누가 나가면 대기실로 돌아가 다시 시작. GDD "멀티플레이 > 대기실"). 지금 코드는 판 도중 접속해도 플레이어를 만든다.
+- 친구 피드백 반영(2026-12-11 밤, 사용자 수면 중 구현).
+  - 자세한 구조·임시 값·판단 목록: `Docs/작업메모_2026-12-11_피드백구현.md`.
+  - 난이도: `Data/Difficulty_*`, `DifficultyData`.
+  - 그로기 수치: `BossController` 그로기 NetworkVariable, HUD `GroggyBar`.
+  - 격노: 체력 30% 이하.
+  - 성장: `Scripts/Growth/`의 `SkillTreeData`·`PlayerProgress`(영구 저장 json)·`PlayerGrowth`.
+  - 대기실: 씬 `Lobby`(빌드 2번), `Scripts/Lobby/`. 판 도중 참가는 거절한다.
+  - 보스 목록: `Data/BossRoster`.
+  - 결과 화면은 "대기실로" 하나.
+- 보스 모델·UI 에셋(2026-12-11 밤):
+  - 보스: Rock Golem(무료)을 `RockGiant/Model` + `BossModelRig`(IK로 프리미티브 뼈대를 따라감, 끄면 원래 모습).
+  - UI: Stone UI 스프라이트로 버튼·패널·바 교체.
+  - 둘 다 `Assets/Imports/`(git 제외)라 다른 PC에서는 My Assets에서 받아 같은 경로에 넣어야 한다.
+- T5 확장·레드 드래곤(2026-12-12 낮, 사용자 부재 중 구현). 자세한 판단·미검증: `Docs/작업메모_2026-12-12_드래곤.md`.
+  - 보스 "몸" 분리: 추상 `BossBody`(모습) ↔ `BossStompPattern`(패턴·네트워크·판정). `GolemBody`(바위 거인, `BossVisual` 사용), `DragonBody`(드래곤). `MatchManager._bossBody`.
+  - 보스 5마리 `Data/BossRoster`: 바위·서리·용암·흑요석 거인(변형, 같은 씬 `Prototype_Combat`, `BossController._bossIndex` NetworkVariable로 데이터 선택, 색은 `BossVariantLook`) → 레드 드래곤(씬 `Boss_RedDragon`, 빌드 3번, 상자로 만든 임시 모델).
+  - 드래곤 패턴: 꼬리 휩쓸기(점프 회피), 브레스(장판), 급강하(패링 가능·그로기 2배), 불바다(코리안만, `BossCover` 바위 뒤 생존). 체력 50%에 2페이즈(`BossController.Phase`, 비행).
+  - 스킬 4개 추가(jump·resist·dive·fling, 총 48칸), 4번째 가지 "재주"(`SkillBranch.Fun`). 재질 기준 0/10/20/34/48, 최종 보스를 깨면 용수저(`SpoonMaterial.Dragon`).
+  - HUD 보스 대사 `BossLine`(BossData `IntroLine`·`PhaseTwoLine`). 홍보 도구 `PromoCaptureTool`(Bootstrap, F12 스크린샷·F10 UI 숨기기). 홍보 초안 `Docs/홍보_초안.md`.
+- 아직 없는 것: asmdef(지금은 Assembly-CSharp), 랭킹, 드래곤 진짜 모델, 트롤·크라켄.
 
 ### 친구 테스트 결과
 
@@ -87,7 +106,8 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 
 ### 다음 할 일
 
-0. 친구 테스트 피드백 반영(2026-12-11 GDD 갱신): 난이도 캐주얼/하드/코리안, 공격 빈도 올리기, 그로기 수치(패링마다 100씩 쌓여 최대치가 차면 그로기), 발악 패턴, 성장 시스템(보스 보상 → 스킬 트리로 스탯 강화, 자동 공격 2→10, 그로기 배율 = 쌓이는 양 +10%, 연 칸 수로 숟가락 외형 결정), 실패 표시를 "OO이(가) 패링에 실패했습니다!!"(패링 실패마다)로 변경. 수치·미결정은 GDD 각 절. Unity를 켠 상태에서 작업한다.
+0. **사용자 확인(2026-12-12)**: `Docs/작업메모_2026-12-12_드래곤.md` 1절(보스 5마리 체력·보상, 드래곤 패턴, 새 스킬, 용수저, 변형 거인을 자리 채우기로 쓴 것)과 6절 미확인(점프 회피·엄폐·급강하 패링·변형 보스 화면·멀티). 드래곤 진짜 모델을 쓸지(에셋스토어 추가는 사용자가).
+0. **사용자 확인(2026-12-11)**: `Docs/작업메모_2026-12-11_피드백구현.md` 1절 판단 목록(보스 체력 1800, 난이도 수치, 스킬 비용·Tier, 재질 기준, 결과 화면 버튼 등)을 보고 값을 정한다. 5절 "확인 못 함"(2명 이상 대기실·해금 막힘·판 도중 참가 거절·나감 처리, 골렘 무릎 꿇기 자세)을 같은 PC 2창(두 번째 창은 `-profile p2`)으로 확인한다.
 1. PC 앞에서 같은 PC 2창으로 화면 확인(범인 이름·결과 화면 배치·소리 크기, 작업메모 15절 미확인 목록).
 2. 친구와 Steam(480) 테스트. `Docs/친구테스트_안내.md`대로 녹화·기록. 결과에 따라 동기화 문제 수정.
 3. 소리·음악 들어 보고 교체(음악 후보 2곡 더 있음), 빛 전조 가독성.
@@ -107,4 +127,10 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 - Steam 오버레이(초대 창)는 에디터에서 안 뜬다. Steam 테스트는 빌드로 한다. Facepunch Transport의 `Shutdown`은 `SteamClient.Shutdown()`까지 부르므로, 끊긴 뒤 첫 화면의 `NetworkSession`이 Steam을 다시 켠다.
 - 에디터 Play 종료 시 NGO 내부 `NetworkObject.OnNetworkBehaviourDestroyed` NullReference가 몇 줄 찍힌다(NetworkManager가 먼저 지워져서). 게임 진행 중에는 안 난다.
 - 코드가 Transform을 직접 움직이는 오브젝트(보스 다리 등)에 Rigidbody를 붙일 땐 Kinematic + Interpolation None. 보간을 켜면 트윈이 끝난 뒤 옛 위치로 되돌아가 다리가 공중에 남는다(2026-12-11 수정).
+- 스크립트로 새로 만든 씬의 in-scene NetworkObject는 GlobalObjectIdHash가 0으로 저장돼 스폰되지 않는다. 에디터에서 그 씬을 한 번 열고 다시 저장하면 생성된다(2026-12-11 Lobby).
+- Play 중에 스크립트를 고치면 재컴파일로 정적 값(NetworkSession.Instance 등)이 날아가 판이 멈춘 것처럼 보인다. Play를 끄고 고친다.
+- Smart String LSE는 `SetReference`나 `StringReference =`로 키를 바꾸는 순간 바로 다시 그린다. 인자(`Arguments`)를 먼저 넣고 키를 바꾼다.
+- Overlay 캔버스는 카메라 렌더에 안 찍힌다. MCP로 화면을 확인할 땐 잠깐 ScreenSpaceCamera로 바꿔 RenderTexture로 찍는다(작업메모 2026-12-11_피드백구현).
 - 서드파티 코드를 `_Enzeun` 자체 asmdef에서 쓸 때는 참조를 직접 추가한다. 특히 `ToUniTask()`는 `UniTask`, `UniTask.DOTween`, `DOTween` 참조가 모두 필요하다(DOTween에는 지금 asmdef가 없다).
+- 씬을 `AssetDatabase.CopyAsset`으로 복사하면 in-scene NetworkObject 해시가 원본과 겹칠 수 있다(확인은 안 함, 예방). 다른 씬을 열었다가 복사본을 다시 열어 저장하면 새로 생성된다(2026-12-12 `Boss_RedDragon`). 저장 후 두 씬의 `GlobalObjectIdHash`가 다른지 grep으로 확인한다.
+- `PlayerCombatant.CanReceiveStomp`는 **내 플레이어만** true다(판정용). 호스트가 "누구를 노릴지" 고를 때는 `IsStanding`을 쓴다.

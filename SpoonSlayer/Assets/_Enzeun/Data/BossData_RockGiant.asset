@@ -21,7 +21,10 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  _maxHp: 5000
+  _bossId: rockgiant
+  _sceneName: Prototype_Combat
+  _maxHp: 1800
+  _clearReward: 100
   _firstStompDelay: 5
   _stompIntervalMin: 6
   _stompIntervalMax: 10

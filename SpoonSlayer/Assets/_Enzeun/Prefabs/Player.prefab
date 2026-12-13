@@ -600,6 +600,7 @@ GameObject:
   - component: {fileID: 5200451629053493303}
   - component: {fileID: 3282612283913306020}
   - component: {fileID: 8681786935524775032}
+  - component: {fileID: 2992169903356276820}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -753,6 +754,7 @@ MonoBehaviour:
   _input: {fileID: 260234699707467150}
   _spoon: {fileID: 4493444299316522174}
   _aimOrigin: {fileID: 1352393952464533425}
+  _growth: {fileID: 2992169903356276820}
   _network: {fileID: 8681786935524775032}
   _hitMask:
     serializedVersion: 2
@@ -827,6 +829,7 @@ MonoBehaviour:
   _spoon: {fileID: 4493444299316522174}
   _attack: {fileID: 6753636843057450488}
   _network: {fileID: 8681786935524775032}
+  _growth: {fileID: 2992169903356276820}
   _parryFeedbacks: {fileID: 8107992121026758255}
   _parryEarlyFeedbacks: {fileID: 8940626889534361600}
 --- !u!114 &5200451629053493303
@@ -932,6 +935,19 @@ MonoBehaviour:
   _remoteHitFeedbacks: {fileID: 1250276762097212707}
   _pelvisSendInterval: 0.2
   _pelvisSnapDistance: 2
+--- !u!114 &2992169903356276820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 624645378847196154}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76d869568861b0745b9448bb50ad3dd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Enzeun.Runtime.PlayerGrowth
+  _tree: {fileID: 11400000, guid: 80be2b508ea712140abec37cf3af1939, type: 2}
 --- !u!1 &1492290884890952275
 GameObject:
   m_ObjectHideFlags: 0

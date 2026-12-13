@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Enzeun.SO;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using UnityEngine.Localization.Components;
@@ -10,9 +9,9 @@ namespace Enzeun.Runtime
     /// <summary>
     /// 결과 화면. GDD 원문 규칙:
     /// - 결과 화면에 팀 전체 숟가락질 횟수와 개인 기록. 예: "숟가락질 48,213회 끝에 쓰러뜨렸다".
-    /// - 보상으로 숟가락을 강화하고 로비로 돌아간다. (프로토타입: 처치하면 한 단계 강화 버튼, 로비 대신 다시 하기)
-    /// 강화 재화·비용은 GDD 미결정이라, 지금은 처치하면 공짜로 한 단계 오른다.
-    /// 멀티플레이: 다시 하기 버튼은 호스트에게만 보이고, 다른 사람에게는 "호스트를 기다리는 중"을 보인다.
+    /// - 보상을 받고 대기실로 돌아간다. 강화는 대기실에서 한다(2026-12-11 확정).
+    /// - 실패해도 깎은 체력 비율만큼 보상을 받는다. 보스를 처음 깨면 새 Tier가 열린다.
+    /// 멀티플레이: "대기실로" 버튼은 호스트에게만 보이고, 다른 사람에게는 "호스트를 기다리는 중"을 보인다.
     /// </summary>
     public class ResultView : MonoBehaviour
     {
@@ -36,11 +35,18 @@ namespace Enzeun.Runtime
         [BoxGroup("화면"), SerializeField, Required, LabelText("걸린 시간 {0}:{1}")]
         private LocalizeStringEvent _time;
 
-        [BoxGroup("화면"), SerializeField, Required, LabelText("다시 하기 버튼")]
+        [BoxGroup("화면"), SerializeField, Required, LabelText("대기실로 버튼")]
         private Button _retryButton;
 
-        [BoxGroup("화면"), SerializeField, Required, LabelText("강화하고 다시 하기 버튼")]
+        [BoxGroup("화면"), SerializeField, LabelText("(안 씀) 강화하고 다시 하기 버튼")]
+        [Tooltip("2026-12-12부터 강화는 대기실 스킬 트리에서 한다. 씬 연결을 깨지 않으려고 필드만 남겨 두고 숨긴다.")]
         private Button _upgradeButton;
+
+        [BoxGroup("보상"), SerializeField, Required, LabelText("보상 {0}=받은 양 {1}=보유")]
+        private LocalizeStringEvent _reward;
+
+        [BoxGroup("보상"), SerializeField, Required, LabelText("새 Tier 해금 문구 (꺼진 채 저장)")]
+        private GameObject _tierUnlocked;
 
         [BoxGroup("화면"), SerializeField, Required, LabelText("호스트 기다리는 중 문구")]
         private GameObject _waitingForHost;
@@ -54,14 +60,12 @@ namespace Enzeun.Runtime
         {
             _match.StateChanged += OnMatchStateChanged;
             _retryButton.onClick.AddListener(OnRetryClicked);
-            _upgradeButton.onClick.AddListener(OnUpgradeClicked);
         }
 
         private void OnDisable()
         {
             _match.StateChanged -= OnMatchStateChanged;
             _retryButton.onClick.RemoveListener(OnRetryClicked);
-            _upgradeButton.onClick.RemoveListener(OnUpgradeClicked);
         }
 
         private void OnMatchStateChanged(MatchState prev, MatchState next)
@@ -96,13 +100,31 @@ namespace Enzeun.Runtime
             int seconds = Mathf.FloorToInt(_match.ElapsedTime);
             SetArguments(_time, seconds / 60, seconds % 60);
 
-            // 호스트만 다시 하기를 고른다. 처치했고, 더 올릴 재질이 있을 때만 강화 버튼을 보인다.
-            bool canRestart = _match.CanRestart;
-            bool canUpgrade = canRestart && isVictory && local != null
-                && local.Spoon.Data.GetNextMaterial(local.Spoon.Material) != SpoonMaterial.None;
-            _retryButton.gameObject.SetActive(canRestart);
-            _upgradeButton.gameObject.SetActive(canUpgrade);
-            _waitingForHost.SetActive(!canRestart);
+            // 보상은 MatchManager가 결과 직전에 저장해 두었다.
+            SetArguments(_reward, _match.LastReward, PlayerProgress.Currency);
+            // 마지막 보스를 처음 잡으면 Tier 대신 용수저(특별 보상). 문구 오브젝트 하나를 같이 쓰고 키만 바꾼다.
+            bool isFinal = _match.Boss.Data.IsFinalBoss;
+            if (_match.IsFirstClear)
+            {
+                LocalizeStringEvent unlocked = _tierUnlocked.GetComponent<LocalizeStringEvent>();
+                if (unlocked != null)
+                {
+                    string key = isFinal ? "ui.result.dragonspoon" : "ui.result.tierunlocked";
+                    unlocked.StringReference.SetReference("UI", key);
+                }
+            }
+
+            _tierUnlocked.SetActive(_match.IsFirstClear);
+
+            // 호스트만 대기실로 돌아가기를 누른다.
+            bool canReturn = _match.CanReturnToLobby;
+            _retryButton.gameObject.SetActive(canReturn);
+            if (_upgradeButton != null)
+            {
+                _upgradeButton.gameObject.SetActive(false);
+            }
+
+            _waitingForHost.SetActive(!canReturn);
 
             ShowAwards();
             _root.SetActive(true);
@@ -110,12 +132,7 @@ namespace Enzeun.Runtime
 
         private void OnRetryClicked()
         {
-            _match.Restart(false);
-        }
-
-        private void OnUpgradeClicked()
-        {
-            _match.Restart(true);
+            _match.ReturnToLobby();
         }
 
         private static void SetArguments(LocalizeStringEvent target, params object[] args)

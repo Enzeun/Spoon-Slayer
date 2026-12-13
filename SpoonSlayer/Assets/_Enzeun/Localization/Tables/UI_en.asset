@@ -174,6 +174,302 @@ MonoBehaviour:
     m_Localized: Disconnected. (The host left or the connection failed)
     m_Metadata:
       m_Items: []
+  - m_Id: 711864511332352
+    m_Localized: Casual
+    m_Metadata:
+      m_Items: []
+  - m_Id: 711864825905152
+    m_Localized: Hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 711865077563392
+    m_Localized: Korean
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976000
+    m_Localized: Difficulty (set when creating a room)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976001
+    m_Localized: A raid is in progress. Join again after it ends.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976002
+    m_Localized: Lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976003
+    m_Localized: Difficulty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976004
+    m_Localized: Spoon Shards {0}
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976005
+    m_Localized: Someone left, so the raid ended. Start again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976006
+    m_Localized: Party
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976007
+    m_Localized: Upgrades {0}  |  Bosses cleared {1}
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976008
+    m_Localized: Host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976009
+    m_Localized: Choose Boss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976010
+    m_Localized: '{0} hasn''t unlocked this boss'
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976011
+    m_Localized: Start Raid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976012
+    m_Localized: Waiting for the host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976013
+    m_Localized: Skill Tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976014
+    m_Localized: Invite Friends
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976015
+    m_Localized: Leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976016
+    m_Localized: Skill Tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976017
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976018
+    m_Localized: Shards {0}
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976019
+    m_Localized: 'Unlocked: down to {0}T'
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976020
+    m_Localized: '{0} more upgrades to the next spoon'
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976021
+    m_Localized: Top material reached
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976022
+    m_Localized: Level {0} / {1}
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976023
+    m_Localized: 'Cost: {0} shards'
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976024
+    m_Localized: Maxed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976025
+    m_Localized: '{0}T locked. Defeat a new boss to unlock'
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976026
+    m_Localized: Raise the previous skill to level {0} first
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976027
+    m_Localized: Upgrade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976028
+    m_Localized: Attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976029
+    m_Localized: Parry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976030
+    m_Localized: Survival
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976031
+    m_Localized: Grip the Spoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976032
+    m_Localized: The root of the tree. Free.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976033
+    m_Localized: Hit Damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976034
+    m_Localized: Spoon damage per hit +{0}
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976035
+    m_Localized: Auto Attack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976036
+    m_Localized: Hold left click to attack automatically. 2, 4, 6, 8, 10 hits per
+      second by level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976037
+    m_Localized: Weak Spot Damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976038
+    m_Localized: Weak spot damage +{0}%
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976039
+    m_Localized: Groggy Gain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976040
+    m_Localized: Groggy gained per parry +{0}%
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976041
+    m_Localized: Groggy Duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976042
+    m_Localized: Boss groggy time +{0}s (the party's highest applies)
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976043
+    m_Localized: Groggy Damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976044
+    m_Localized: Your damage during groggy +{0}%
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976045
+    m_Localized: Max HP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976046
+    m_Localized: Max HP +{0}
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976047
+    m_Localized: Quick Recovery
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976048
+    m_Localized: Max time to get up after being flung -{0}%
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976049
+    m_Localized: Spoon CPR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976050
+    m_Localized: Hits needed to revive a teammate -{0}
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976051
+    m_Localized: 'Reward: +{0} Spoon Shards  (Total {1})'
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 712034430976052
+    m_Localized: A new tier is unlocked! Check the skill tree in the lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976053
+    m_Localized: Back to Lobby
+    m_Metadata:
+      m_Items: []
+  - m_Id: 712034430976054
+    m_Localized: Groggy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466096738304
+    m_Localized: The Red Dragon has fallen! You earned the Dragon Spoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466151264256
+    m_Localized: High Jump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466151264257
+    m_Localized: Jump height +{0}% (easier to clear tail sweeps)
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 843466155458560
+    m_Localized: Flame Guard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458561
+    m_Localized: Damage from unparryable attacks -{0}% (breath, tail, escape attacks)
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 843466155458562
+    m_Localized: Dive Counter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458563
+    m_Localized: Parrying a dive builds +{0}% more groggy
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 843466155458564
+    m_Localized: Fly Further
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458565
+    m_Localized: Knockback force +{0}% (does not help at all)
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 843466155458566
+    m_Localized: Tricks
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -192,3 +488,26 @@ MonoBehaviour:
         - id: 580116657963008
         - id: 580116662157312
         - id: 580116662157313
+        - id: 712034430976004
+        - id: 712034430976007
+        - id: 712034430976010
+        - id: 712034430976018
+        - id: 712034430976019
+        - id: 712034430976020
+        - id: 712034430976022
+        - id: 712034430976023
+        - id: 712034430976025
+        - id: 712034430976026
+        - id: 712034430976034
+        - id: 712034430976038
+        - id: 712034430976040
+        - id: 712034430976042
+        - id: 712034430976044
+        - id: 712034430976046
+        - id: 712034430976048
+        - id: 712034430976050
+        - id: 712034430976051
+        - id: 843466151264257
+        - id: 843466155458561
+        - id: 843466155458563
+        - id: 843466155458565

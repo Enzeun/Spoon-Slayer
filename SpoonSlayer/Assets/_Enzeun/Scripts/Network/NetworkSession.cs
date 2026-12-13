@@ -14,16 +14,18 @@ using ReadOnlyAttribute = Sirenix.OdinInspector.ReadOnlyAttribute;
 
 namespace Enzeun.Runtime
 {
-    /// <summary>
-    /// 접속 상태. 0번은 런타임 상태 규칙에 따라 Normal(접속 안 함).
-    /// </summary>
     /// <summary>첫 화면으로 돌아온 이유. 첫 화면이 안내 문구를 고른다.</summary>
     public enum SessionExitReason
     {
         Normal = 0,
         Disconnected = 1,
+        /// <summary>판이 진행 중이라 들어가지 못했다(GDD: 판 도중 참가 불가).</summary>
+        MatchInProgress = 2,
     }
 
+    /// <summary>
+    /// 접속 상태. 0번은 런타임 상태 규칙에 따라 Normal(접속 안 함).
+    /// </summary>
     public enum SessionState
     {
         Normal = 0,
@@ -54,8 +56,11 @@ namespace Enzeun.Runtime
         [BoxGroup("참조"), SerializeField, Required, LabelText("Facepunch Transport (Steam)")]
         private FacepunchTransport _steamTransport;
 
-        [BoxGroup("설정"), SerializeField, LabelText("전투 씬 이름")]
+        [BoxGroup("설정"), SerializeField, LabelText("전투 씬 이름 (보스 설정에 씬이 없을 때)")]
         private string _combatSceneName = "Prototype_Combat";
+
+        [BoxGroup("설정"), SerializeField, LabelText("대기실 씬 이름")]
+        private string _lobbySceneName = "Lobby";
 
         [BoxGroup("설정"), SerializeField, LabelText("Steam 앱 ID (480 = 테스트용 Spacewar)")]
         [Tooltip("Facepunch Transport 인스펙터의 Steam App Id와 같아야 한다.")]
@@ -116,6 +121,10 @@ namespace Enzeun.Runtime
             InitSteam();
             _networkManager.OnClientDisconnectCallback += OnClientDisconnect;
             _networkManager.OnTransportFailure += OnTransportFailure;
+
+            // 판 도중에는 들어올 수 없다(GDD 대기실, 확정 2026-12-11). 호스트가 접속마다 허락을 정한다.
+            _networkManager.NetworkConfig.ConnectionApproval = true;
+            _networkManager.ConnectionApprovalCallback = ApproveConnection;
             HandleCommandLine();
         }
 
@@ -154,6 +163,10 @@ namespace Enzeun.Runtime
             {
                 _networkManager.OnClientDisconnectCallback -= OnClientDisconnect;
                 _networkManager.OnTransportFailure -= OnTransportFailure;
+                if (_networkManager.ConnectionApprovalCallback == ApproveConnection)
+                {
+                    _networkManager.ConnectionApprovalCallback = null;
+                }
             }
 
             UnsubscribeSteam();
@@ -246,7 +259,7 @@ namespace Enzeun.Runtime
             }
 
             SetState(SessionState.InGame);
-            _networkManager.SceneManager.LoadScene(_combatSceneName, LoadSceneMode.Single);
+            LoadLobbyScene();
         }
 
         private void StartClient()
@@ -387,6 +400,89 @@ namespace Enzeun.Runtime
 
         #endregion
 
+        #region Scene
+
+        /// <summary>거절 이유 문자열(현지화하지 않는 내부 기호). 첫 화면이 보고 안내 문구를 고른다.</summary>
+        private const string RejectInMatch = "in_match";
+        private const string RejectFull = "full";
+
+        /// <summary>지금 대기실 씬에 있는지(호스트 기준). 대기실에서만 새 사람을 받는다.</summary>
+        public bool IsInLobbyScene => SceneManager.GetActiveScene().name == _lobbySceneName;
+
+        /// <summary>누가 나가서 판이 중단되고 대기실로 돌아왔는지. 대기실이 한 번 읽고 지운다.</summary>
+        public bool WasMatchAborted { get; private set; }
+
+        public bool ConsumeMatchAborted()
+        {
+            bool value = WasMatchAborted;
+            WasMatchAborted = false;
+            return value;
+        }
+
+        /// <summary>대기실로 간다(호스트만). 모두 같이 넘어간다.</summary>
+        public void LoadLobbyScene()
+        {
+            if (!_networkManager.IsServer)
+            {
+                return;
+            }
+
+            Time.timeScale = 1f;
+            _networkManager.SceneManager.LoadScene(_lobbySceneName, LoadSceneMode.Single);
+        }
+
+        /// <summary>
+        /// 보스 레이드를 시작한다(호스트만). 이때 모인 인원으로 인원 보정을 정한다.
+        /// </summary>
+        public void LoadCombatScene(Enzeun.SO.BossData boss)
+        {
+            if (!_networkManager.IsServer)
+            {
+                return;
+            }
+
+            RoomSettings.SetMatchPlayerCount(_networkManager.ConnectedClientsIds.Count);
+            string sceneName = _combatSceneName;
+            if (boss != null && !string.IsNullOrEmpty(boss.SceneName))
+            {
+                sceneName = boss.SceneName;
+            }
+
+            _networkManager.SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
+        }
+
+        private void ApproveConnection(NetworkManager.ConnectionApprovalRequest request, NetworkManager.ConnectionApprovalResponse response)
+        {
+            // 호스트 자신은 항상 받는다.
+            if (request.ClientNetworkId == NetworkManager.ServerClientId)
+            {
+                response.Approved = true;
+                response.CreatePlayerObject = false;
+                return;
+            }
+
+            // 호스트가 아직 첫 화면에서 대기실로 넘어가는 중이어도 받는다.
+            bool isWaitingRoom = IsInLobbyScene || SceneManager.GetActiveScene().buildIndex == 0;
+            if (!isWaitingRoom)
+            {
+                response.Approved = false;
+                response.Reason = RejectInMatch;
+                return;
+            }
+
+            if (_networkManager.ConnectedClientsIds.Count >= _maxPlayers)
+            {
+                response.Approved = false;
+                response.Reason = RejectFull;
+                return;
+            }
+
+            response.Approved = true;
+            response.CreatePlayerObject = false;
+        }
+
+        #endregion
+
         #region Disconnect
 
         /// <summary>
@@ -413,13 +509,26 @@ namespace Enzeun.Runtime
 
         private void OnClientDisconnect(ulong clientId)
         {
-            // 호스트는 다른 사람이 나가도 계속한다. 내가 끊긴 경우(호스트가 나감 포함)만 첫 화면으로 간다.
+            // 호스트는 다른 사람이 나가도 방을 유지한다. 판 도중이면 그 판은 끝나고 모두 대기실로 돌아간다(GDD 확정 2026-12-11).
             if (_networkManager.IsServer && clientId != _networkManager.LocalClientId)
             {
+                if (!IsInLobbyScene)
+                {
+                    WasMatchAborted = true;
+                    LoadLobbyScene();
+                }
+
                 return;
             }
 
-            LeaveToMenu(SessionExitReason.Disconnected);
+            // 판 도중이라 거절당했으면 그 이유를 첫 화면에 보인다.
+            SessionExitReason reason = SessionExitReason.Disconnected;
+            if (_networkManager.DisconnectReason == RejectInMatch)
+            {
+                reason = SessionExitReason.MatchInProgress;
+            }
+
+            LeaveToMenu(reason);
         }
 
         private void OnTransportFailure()
