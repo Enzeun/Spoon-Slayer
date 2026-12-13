@@ -28,12 +28,13 @@ MonoBehaviour:
   _parryWindow: 0.6
   _parryLateGrace: 0.08
   _groggyMax: 400
-  _parryFailPenalty: 0
-  _groggyDecayPerSecond: 15
+  _parryFailPenaltyRatio: 0.1
+  _groggyDecayPerSecond: 0
   _enrageHpRatio: 0.3
   _enrageIntervalMultiplier: 0.8
   _enrageComboWeightMultiplier: 2
   _enrageComboExtra: 1
+  _allowWipe: 0
   references:
     version: 2
     RefIds: []

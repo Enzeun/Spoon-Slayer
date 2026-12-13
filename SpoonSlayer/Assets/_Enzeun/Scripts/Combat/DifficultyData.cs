@@ -69,14 +69,15 @@ namespace Enzeun.SO
         [BoxGroup("그로기 수치 (제안)"), SerializeField, LabelText("그로기 최대치 (1인 기준)"), MinValue(1f)]
         private float _groggyMax = 400f;
 
-        [BoxGroup("그로기 수치 (제안)"), SerializeField, LabelText("패링 실패 시 깎이는 양"), MinValue(0f)]
-        private float _parryFailPenalty = 0f;
+        [BoxGroup("그로기 수치 (제안)"), SerializeField, LabelText("패링 실패 시 깎이는 비율 (전체 게이지 기준)"), Range(0f, 1f)]
+        [Tooltip("0.1 = 그로기 최대치의 10%를 깎는다. 1 = 실패 한 번에 0으로(2026-12-14 사용자 결정).")]
+        private float _parryFailPenaltyRatio = 0.1f;
 
         [BoxGroup("그로기 수치 (제안)"), SerializeField, LabelText("자연 회복(초당, 1인 기준)"), MinValue(0f)]
         private float _groggyDecayPerSecond = 15f;
 
         public float GroggyMax => _groggyMax;
-        public float ParryFailPenalty => _parryFailPenalty;
+        public float ParryFailPenaltyRatio => _parryFailPenaltyRatio;
         public float GroggyDecayPerSecond => _groggyDecayPerSecond;
 
         #endregion

@@ -28,8 +28,8 @@ MonoBehaviour:
   _parryWindow: 0.25
   _parryLateGrace: 0.04
   _groggyMax: 1000
-  _parryFailPenalty: 100
-  _groggyDecayPerSecond: 35
+  _parryFailPenaltyRatio: 1
+  _groggyDecayPerSecond: 0
   _enrageHpRatio: 0.3
   _enrageIntervalMultiplier: 0.5
   _enrageComboWeightMultiplier: 4

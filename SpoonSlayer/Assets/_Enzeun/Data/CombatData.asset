@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: CombatData
   m_EditorClassIdentifier: Assembly-CSharp::Enzeun.SO.CombatData
   _maxHitsPerSecond: 10
+  _baseHitDamage: 1
   _hitRange: 2.5
   _parryWindow: 0.6
   _parryFailDamage: 10
@@ -23,6 +24,29 @@ MonoBehaviour:
   _knockbackAngle: 50
   _groggyDuration: 4
   _groggyDamageMultiplier: 3
+  _parryGroggy: 100
+  _hitGroggy: 0.5
+  _groggyDecayDelay: 8
+  _hpScaleByPlayers:
+  - 1
+  - 1.7
+  - 2.3
+  - 2.8
+  _groggyMaxScaleByPlayers:
+  - 1
+  - 1.4
+  - 1.8
+  - 2.2
+  _groggyDecayScaleByPlayers:
+  - 1
+  - 1.3
+  - 1.6
+  - 2
+  _groggyGainScaleByPlayers:
+  - 1
+  - 0.8
+  - 0.7
+  - 0.6
   _bowlingEnabled: 1
   _bowlingMinSpeed: 6
   _bowlingRadius: 1.2

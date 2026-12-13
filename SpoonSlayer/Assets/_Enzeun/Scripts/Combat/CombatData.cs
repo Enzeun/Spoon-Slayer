@@ -113,6 +113,10 @@ namespace Enzeun.SO
         [BoxGroup("인원 보정 (제안, 1~4명 순서)"), SerializeField, LabelText("그로기 회복 배율")]
         private float[] _groggyDecayScaleByPlayers = { 1f, 1.3f, 1.6f, 2f };
 
+        [BoxGroup("인원 보정 (제안, 1~4명 순서)"), SerializeField, LabelText("패링 그로기 쌓이는 양 배율")]
+        [Tooltip("여럿이 같은 공격을 함께 패링하면 사람 수만큼 쌓이므로 1명당 양을 줄인다(2026-12-14 사용자 요청).")]
+        private float[] _groggyGainScaleByPlayers = { 1f, 0.8f, 0.7f, 0.6f };
+
         public float GetHpScale(int playerCount)
         {
             return PickScale(_hpScaleByPlayers, playerCount);
@@ -121,6 +125,11 @@ namespace Enzeun.SO
         public float GetGroggyMaxScale(int playerCount)
         {
             return PickScale(_groggyMaxScaleByPlayers, playerCount);
+        }
+
+        public float GetGroggyGainScale(int playerCount)
+        {
+            return PickScale(_groggyGainScaleByPlayers, playerCount);
         }
 
         public float GetGroggyDecayScale(int playerCount)

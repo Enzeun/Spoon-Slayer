@@ -368,7 +368,7 @@ namespace Enzeun.Runtime
         public bool IsGroggyFull => _groggy.Value >= GroggyMax;
 
         /// <summary>
-        /// 패링 성공 1번. 쌓이는 양 = 기본(100) × 그 사람의 그로기 배율. 호스트에서만.
+        /// 패링 성공 1번. 쌓이는 양 = 기본(100) × 그 사람의 그로기 배율 × 인원 배율. 호스트에서만.
         /// </summary>
         public void AddParryGroggy(float gainMultiplier)
         {
@@ -378,19 +378,20 @@ namespace Enzeun.Runtime
             }
 
             _lastParryTime = Time.time;
-            AddGroggy(_combatData.ParryGroggy * Mathf.Max(0f, gainMultiplier));
+            float gain = _combatData.ParryGroggy * Mathf.Max(0f, gainMultiplier) * _combatData.GetGroggyGainScale(PlayerCount);
+            AddGroggy(gain);
         }
 
-        /// <summary>패링 실패 1번. 난이도가 깎는 양이 있으면 깎는다(하드·코리안). 호스트에서만.</summary>
+        /// <summary>패링 실패 1번. 그로기 최대치 × 난이도 비율만큼 깎는다(캐주얼 10%·하드 30%·코리안 100%). 호스트에서만.</summary>
         public void ApplyParryFail()
         {
             DifficultyData difficulty = Difficulty;
-            if (!IsServer || difficulty == null || difficulty.ParryFailPenalty <= 0f)
+            if (!IsServer || difficulty == null || difficulty.ParryFailPenaltyRatio <= 0f)
             {
                 return;
             }
 
-            AddGroggy(-difficulty.ParryFailPenalty);
+            AddGroggy(-difficulty.ParryFailPenaltyRatio * GroggyMax);
         }
 
         /// <summary>그로기가 끝나면 0으로 돌린다. 호스트에서만.</summary>
