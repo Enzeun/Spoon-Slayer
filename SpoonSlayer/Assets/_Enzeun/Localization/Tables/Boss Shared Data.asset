@@ -39,6 +39,10 @@ MonoBehaviour:
     m_Key: boss.reddragon.name
     m_Metadata:
       m_Items: []
+  - m_Id: 1847488846413824
+    m_Key: boss.herdtest.name
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

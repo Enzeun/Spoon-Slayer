@@ -20,7 +20,12 @@ namespace Enzeun.Runtime
         [SerializeField, LabelText("데미지 배율 (약점 제안)"), MinValue(0f)]
         private float _damageMultiplier = 1f;
 
+        [SerializeField, LabelText("다리 번호 (약점 몰이, -1 = 다리 아님)"), MinValue(-1)]
+        [Tooltip("약점 몰이 모드에서 이 부위가 속한 다리(BossBody 공격 지점 번호). 보호막이 없는 다리만 맞는다.")]
+        private int _legIndex = -1;
+
         public BossController Boss => _boss;
+        public int LegIndex => _legIndex;
         public string PartName => _partName;
         public float DamageMultiplier => _damageMultiplier;
 

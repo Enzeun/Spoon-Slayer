@@ -34,7 +34,42 @@ namespace Enzeun.SO
         [Tooltip("이미 깬 보스도 줄지 않는다(확정). 뒤 보스일수록 훨씬 많이(확정). 실패하면 깎은 체력 비율만큼(확정).")]
         private int _clearReward = 100;
 
+        [BoxGroup("정보"), SerializeField, LabelText("실험용 보스 (항상 열림, 클리어 기록 안 함)")]
+        [Tooltip("2026-12-15 약점 몰이 실험. 대기실에서 해금 없이 고를 수 있고, 깨도 처음 깸 기록·다음 보스 해금에 들어가지 않는다.")]
+        private bool _isTestBoss;
+
+        [BoxGroup("약점 몰이 (실험)"), SerializeField, LabelText("약점 몰이 모드")]
+        [Tooltip("2026-12-15 사용자 아이디어(GDD \"약점 몰이\" 제안). 보호막이 없는 다리 하나만 맞는다. 팀 타수가 차면 그 다리를 들어 몰려 있는 사람들 위로 내려찍고(패링), 보호막이 다른 다리로 옮겨 간다. 랜덤 패턴은 쓰지 않는다.")]
+        private bool _herdMode;
+
+        [BoxGroup("약점 몰이 (실험)"), SerializeField, LabelText("다리를 들기까지 팀 타수 (1인 기준)"), MinValue(1), ShowIf("_herdMode")]
+        private int _herdHitsToLift = 40;
+
+        [BoxGroup("약점 몰이 (실험)"), SerializeField, LabelText("인원별 타수 배율 (1~4인)"), ShowIf("_herdMode")]
+        [Tooltip("여럿이 때리면 타수가 빨리 차므로 늘린다. 인원수만큼 늘리지 않아 여럿일수록 조금 빨리 든다.")]
+        private float[] _herdHitsScaleByPlayers = { 1f, 1.6f, 2.2f, 2.8f };
+
+        [BoxGroup("약점 몰이 (실험)"), SerializeField, LabelText("안 때려도 다리를 드는 시간(초)"), MinValue(1f), ShowIf("_herdMode")]
+        [Tooltip("아무도 안 때리고 있어도 이 시간이 지나면 열린 다리로 내려찍는다(가만히 있으면 안 되게).")]
+        private float _herdMaxWait = 12f;
+
         public string BossId => _bossId;
+        public bool IsTestBoss => _isTestBoss;
+        public bool HerdMode => _herdMode;
+        public float HerdMaxWait => _herdMaxWait;
+
+        /// <summary>인원에 맞춘 "다리를 들기까지 팀 타수".</summary>
+        public int GetHerdHitsToLift(int playerCount)
+        {
+            float scale = 1f;
+            if (_herdHitsScaleByPlayers != null && _herdHitsScaleByPlayers.Length > 0)
+            {
+                int index = Mathf.Clamp(playerCount - 1, 0, _herdHitsScaleByPlayers.Length - 1);
+                scale = _herdHitsScaleByPlayers[index];
+            }
+
+            return Mathf.Max(1, Mathf.RoundToInt(_herdHitsToLift * scale));
+        }
         public string SceneName => _sceneName;
         public LocalizedString DisplayName => _displayName;
         public int MaxHp => _maxHp;

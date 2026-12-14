@@ -238,6 +238,13 @@ namespace Enzeun.Runtime
             return bossIndex <= member.ClearedBossCount;
         }
 
+        /// <summary>실험용 보스인지(해금 없이 고를 수 있음, 2026-12-15 약점 몰이 실험).</summary>
+        private bool IsTestBoss(int bossIndex)
+        {
+            BossData data = _roster.Get(bossIndex);
+            return data != null && data.IsTestBoss;
+        }
+
         /// <summary>방장이 고를 수 있는 보스인지(방장 기준 해금).</summary>
         public bool IsSelectableByHost(int bossIndex)
         {
@@ -250,7 +257,7 @@ namespace Enzeun.Runtime
             {
                 if (member.ClientId == NetworkManager.ServerClientId)
                 {
-                    return IsBossUnlocked(member, bossIndex);
+                    return IsBossUnlocked(member, bossIndex) || IsTestBoss(bossIndex);
                 }
             }
 
@@ -265,7 +272,7 @@ namespace Enzeun.Runtime
             var names = new List<string>();
             foreach (LobbyMember member in _members)
             {
-                if (!IsBossUnlocked(member, _selectedBoss.Value))
+                if (!IsBossUnlocked(member, _selectedBoss.Value) && !IsTestBoss(_selectedBoss.Value))
                 {
                     names.Add(member.Name.ToString());
                 }

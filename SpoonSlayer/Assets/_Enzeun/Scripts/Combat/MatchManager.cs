@@ -305,11 +305,12 @@ namespace Enzeun.Runtime
             }
 
             LastReward = Mathf.FloorToInt(data.ClearReward * multiplier * Mathf.Clamp01(ratio));
-            IsFirstClear = result == MatchState.Victory && PlayerProgress.MarkBossCleared(data.BossId);
+            // 실험용 보스는 처음 깸 기록·다음 보스 선택에 넣지 않는다(2026-12-15).
+            IsFirstClear = result == MatchState.Victory && !data.IsTestBoss && PlayerProgress.MarkBossCleared(data.BossId);
             PlayerProgress.AddCurrency(LastReward);
 
             // 깨고 대기실로 돌아가면 다음 보스가 기본으로 선택돼 있다(GDD 확정). 목록 끝이면 대기실이 마지막 보스로 자른다.
-            if (IsServer && result == MatchState.Victory)
+            if (IsServer && result == MatchState.Victory && !data.IsTestBoss)
             {
                 RoomSettings.SetSelectedBoss(RoomSettings.SelectedBossIndex + 1);
             }

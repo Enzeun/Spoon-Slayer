@@ -182,6 +182,7 @@ namespace Enzeun.Runtime
         private bool _isGroundPhase;
         private double _groundPhaseEnd;
         private bool _isDiveCrashed;
+        private int _forcedPoint = -1;
 
         private double ServerNow => NetworkManager.ServerTime.Time;
 
@@ -213,6 +214,13 @@ namespace Enzeun.Runtime
                     continue;
                 }
 
+                // 약점 몰이 실험(2026-12-15): 랜덤 패턴 대신 "열린 다리를 다 같이 때리면 그 다리를 든다" 루프.
+                if (_boss.IsHerdMode)
+                {
+                    await ServerHerdAsync(ct);
+                    continue;
+                }
+
                 EndGroundPhaseIfOver();
                 BossAttackPattern pattern = PickPattern();
                 bool isAirAttack = _boss.Phase >= 2 && !_isGroundPhase;
@@ -229,6 +237,32 @@ namespace Enzeun.Runtime
                 float waitEnd = Time.time + PickInterval();
                 await UniTask.WaitUntil(() => Time.time >= waitEnd || _boss.IsGroggyFull || _boss.IsDead, cancellationToken: ct);
             }
+        }
+
+        /// <summary>
+        /// 약점 몰이 한 바퀴(호스트). 열린 다리에 팀 타수가 차거나 기다림 시간이 지나면 그 다리로 내려찍고(패링),
+        /// 끝나면 보호막을 다른 다리로 옮긴다. 그로기가 차면 바로 돌아가 무릎 꿇기를 먼저 한다.
+        /// </summary>
+        private async UniTask ServerHerdAsync(CancellationToken ct)
+        {
+            // 람다: 이번 기다림의 끝 시각(waitEnd)을 캡처해야 해서 쓴다.
+            float waitEnd = Time.time + _boss.Data.HerdMaxWait;
+            await UniTask.WaitUntil(
+                () => _boss.IsHerdLiftReady || Time.time >= waitEnd || _boss.IsGroggyFull || _boss.IsDead || _boss.State != BossState.Normal,
+                cancellationToken: ct);
+            if (_boss.IsDead || _boss.IsGroggyFull || _boss.State != BossState.Normal)
+            {
+                return;
+            }
+
+            _forcedPoint = _boss.OpenLeg;
+            await ServerAttackAsync(BossAttackPattern.Stomp, ct);
+            if (_boss.IsDead)
+            {
+                return;
+            }
+
+            _boss.MoveOpenLeg(_body.StrikePointCount);
         }
 
         /// <summary>
@@ -563,8 +597,10 @@ namespace Enzeun.Runtime
             for (int i = 0; i < strikes.Length; i++)
             {
                 strikes[i].Pattern = pattern;
-                strikes[i].PointIndex = _body.PickStrikePoint(pattern);
+                strikes[i].PointIndex = _forcedPoint >= 0 ? (byte)_forcedPoint : _body.PickStrikePoint(pattern);
             }
+
+            _forcedPoint = -1;
 
             LastPattern = pattern;
             PlayAttackRpc(_attackId, pattern, strikes);

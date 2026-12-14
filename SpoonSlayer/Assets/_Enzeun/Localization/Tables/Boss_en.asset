@@ -42,6 +42,10 @@ MonoBehaviour:
     m_Localized: Red Dragon
     m_Metadata:
       m_Items: []
+  - m_Id: 1847488846413824
+    m_Localized: 'Test: Weak Spot Herd'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

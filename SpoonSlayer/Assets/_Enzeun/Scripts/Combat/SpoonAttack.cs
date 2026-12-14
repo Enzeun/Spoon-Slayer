@@ -132,6 +132,14 @@ namespace Enzeun.Runtime
                 return;
             }
 
+            // 약점 몰이(2026-12-15 실험): 보호막 다리는 "0"만 뜨고 튕긴다. 연타 손맛은 남기고 "저쪽이야" 신호가 된다.
+            if (hitbox.Boss.IsShielded(hitbox))
+            {
+                SpawnDamageNumber(0, false);
+                PlayFeedbacks(_shieldFeedbacks != null ? _shieldFeedbacks : _missFeedbacks, hit.point);
+                return;
+            }
+
             int shownDamage = hitbox.Boss.CalculateDamage(BaseDamage, hitbox, _growth.Stats);
             shownDamage = ApplyGrowthBonuses(shownDamage, out bool isJackpot);
 
@@ -228,6 +236,9 @@ namespace Enzeun.Runtime
 
         [BoxGroup("연출"), SerializeField, LabelText("보스 타격 피드백 (Feel)")]
         private MMF_Player _hitFeedbacks;
+
+        [SerializeField, LabelText("보호막에 막힘 연출 (없으면 헛침 연출)")]
+        private MMF_Player _shieldFeedbacks;
 
         [BoxGroup("연출"), SerializeField, LabelText("보스 아닌 곳 타격 피드백 (Feel, 선택)")]
         private MMF_Player _missFeedbacks;

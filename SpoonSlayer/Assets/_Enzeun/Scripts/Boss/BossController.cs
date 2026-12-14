@@ -113,6 +113,8 @@ namespace Enzeun.Runtime
                 _groggy.Value = 0f;
                 _isEnraged.Value = false;
                 _phase.Value = 1;
+                _openLeg.Value = 0;
+                HerdHits = 0;
                 _lastParryTime = Time.time;
 
 #if UNITY_EDITOR
@@ -130,6 +132,7 @@ namespace Enzeun.Runtime
             _groggy.OnValueChanged += OnGroggyValueChanged;
             _isEnraged.OnValueChanged += OnEnragedValueChanged;
             _phase.OnValueChanged += OnPhaseValueChanged;
+            _openLeg.OnValueChanged += OnOpenLegValueChanged;
 
             // 늦게 들어온 사람도 현재 값으로 맞춘다. 최대 체력이 정해진 뒤라 체력 바가 맞게 그려진다.
             ApplyHp(_hp.Value, true);
@@ -138,6 +141,7 @@ namespace Enzeun.Runtime
             ApplyGroggy(_groggy.Value, true);
             ApplyEnraged(_isEnraged.Value);
             ApplyPhase(_phase.Value);
+            ApplyOpenLeg(_openLeg.Value, true);
         }
 
         public override void OnNetworkDespawn()
@@ -148,6 +152,7 @@ namespace Enzeun.Runtime
             _groggy.OnValueChanged -= OnGroggyValueChanged;
             _isEnraged.OnValueChanged -= OnEnragedValueChanged;
             _phase.OnValueChanged -= OnPhaseValueChanged;
+            _openLeg.OnValueChanged -= OnOpenLegValueChanged;
         }
 
         /// <summary>
@@ -242,6 +247,11 @@ namespace Enzeun.Runtime
             }
 
             _totalHits.Value = _totalHits.Value + 1;
+            if (IsHerdMode && State == BossState.Normal)
+            {
+                HerdHits++;
+            }
+
             _hp.Value = Mathf.Clamp(_hp.Value - damage, 0, MaxHp);
             // 타격 그로기는 인원 보정을 하지 않는다. 여럿이 하면 연타로 조금 더 빨리 차는 협동 어드밴티지(2026-12-14 사용자 결정).
             AddGroggy(_combatData.HitGroggy);
@@ -520,6 +530,80 @@ namespace Enzeun.Runtime
             int prev = Phase;
             Phase = next;
             PhaseChanged?.Invoke(prev, next);
+        }
+
+        #endregion
+
+        #region Herd
+
+        /// <summary>열린(보호막 없는) 다리가 바뀔 때만 발생한다(이전, 다음). 모든 컴퓨터에서 발생한다.</summary>
+        public event Action<int, int> OpenLegChanged;
+
+        private readonly NetworkVariable<int> _openLeg = new NetworkVariable<int>();
+
+        /// <summary>약점 몰이 모드인지(2026-12-15 실험, BossData).</summary>
+        public bool IsHerdMode => _data != null && _data.HerdMode;
+
+        [ShowInInspector, ReadOnly, LabelText("열린 다리")]
+        public int OpenLeg { get; private set; } = -1;
+
+        /// <summary>열린 다리를 연 뒤 팀이 때린 횟수(호스트만 센다).</summary>
+        [ShowInInspector, ReadOnly, LabelText("열린 다리 타수 (호스트)")]
+        public int HerdHits { get; private set; }
+
+        /// <summary>팀 타수가 차서 열린 다리를 들 때인지(호스트).</summary>
+        public bool IsHerdLiftReady => IsHerdMode && HerdHits >= _data.GetHerdHitsToLift(PlayerCount);
+
+        /// <summary>
+        /// 이 부위가 보호막에 막히는지. 약점 몰이 모드에서는 열린 다리만 맞는다. 그로기 중에는 어디든 맞는다.
+        /// </summary>
+        public bool IsShielded(BossHitbox hitbox)
+        {
+            if (!IsHerdMode || State == BossState.Groggy)
+            {
+                return false;
+            }
+
+            return hitbox == null || hitbox.LegIndex != OpenLeg;
+        }
+
+        /// <summary>보호막을 다른 다리로 옮긴다(호스트만). 지금 열린 다리는 고르지 않는다.</summary>
+        public void MoveOpenLeg(int legCount)
+        {
+            if (!IsServer || legCount <= 0)
+            {
+                return;
+            }
+
+            int next = 0;
+            if (legCount > 1)
+            {
+                next = UnityEngine.Random.Range(0, legCount - 1);
+                if (next >= _openLeg.Value)
+                {
+                    next++;
+                }
+            }
+
+            _openLeg.Value = next;
+            HerdHits = 0;
+        }
+
+        private void OnOpenLegValueChanged(int prev, int next)
+        {
+            ApplyOpenLeg(next, false);
+        }
+
+        private void ApplyOpenLeg(int next, bool isForced)
+        {
+            if (OpenLeg == next && !isForced)
+            {
+                return;
+            }
+
+            int prev = OpenLeg;
+            OpenLeg = next;
+            OpenLegChanged?.Invoke(prev, next);
         }
 
         #endregion
