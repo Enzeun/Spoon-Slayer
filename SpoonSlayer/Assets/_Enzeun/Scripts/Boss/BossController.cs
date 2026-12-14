@@ -243,6 +243,7 @@ namespace Enzeun.Runtime
 
             _totalHits.Value = _totalHits.Value + 1;
             _hp.Value = Mathf.Clamp(_hp.Value - damage, 0, MaxHp);
+            // 타격 그로기는 인원 보정을 하지 않는다. 여럿이 하면 연타로 조금 더 빨리 차는 협동 어드밴티지(2026-12-14 사용자 결정).
             AddGroggy(_combatData.HitGroggy);
 
             if (_hp.Value <= 0)
@@ -382,7 +383,11 @@ namespace Enzeun.Runtime
             AddGroggy(gain);
         }
 
-        /// <summary>패링 실패 1번. 그로기 최대치 × 난이도 비율만큼 깎는다(캐주얼 10%·하드 30%·코리안 100%). 호스트에서만.</summary>
+        /// <summary>
+        /// 패링 실패 1번. 1인 기준 최대치 × 난이도 비율 × 인원별 쌓이는 양 배율만큼 깎는다(캐주얼 10%·하드 30%).
+        /// 성공과 같은 인원 배율을 써서, 몇 명이든 "이 성공률을 넘으면 오른다"가 1명일 때와 같다(2026-12-14).
+        /// 비율이 1 이상(코리안)이면 인원과 상관없이 0으로 초기화한다. 호스트에서만.
+        /// </summary>
         public void ApplyParryFail()
         {
             DifficultyData difficulty = Difficulty;
@@ -391,7 +396,14 @@ namespace Enzeun.Runtime
                 return;
             }
 
-            AddGroggy(-difficulty.ParryFailPenaltyRatio * GroggyMax);
+            if (difficulty.ParryFailPenaltyRatio >= 1f)
+            {
+                AddGroggy(-GroggyMax);
+                return;
+            }
+
+            float penalty = difficulty.ParryFailPenaltyRatio * difficulty.GroggyMax * _combatData.GetGroggyGainScale(PlayerCount);
+            AddGroggy(-penalty);
         }
 
         /// <summary>그로기가 끝나면 0으로 돌린다. 호스트에서만.</summary>
