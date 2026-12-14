@@ -92,6 +92,7 @@ namespace Enzeun.Runtime
         private Sequence _flapTween;
         private Tween _fireTween;
         private CancellationTokenSource _takeOffCts;
+        private bool _isGroundHold;
 
         /// <summary>지금 날고 있는지(2페이즈에서 땅에 내려와 있지 않음).</summary>
         [ShowInInspector, ReadOnly, LabelText("나는 중")]
@@ -391,6 +392,39 @@ namespace Enzeun.Runtime
             return PlayBody(sequence, ct);
         }
 
+        /// <summary>
+        /// 2페이즈 착지(2026-12-15): 붙잡으면 그 자리 땅으로 내려와 이륙하지 않는다. 놓으면 바로 날아오른다.
+        /// </summary>
+        public override void SetGroundHold(bool isHolding)
+        {
+            if (_isGroundHold == isHolding)
+            {
+                return;
+            }
+
+            _isGroundHold = isHolding;
+            if (!isHolding)
+            {
+                if (_boss.Phase >= 2 && !_boss.IsDead && _boss.State != BossState.Groggy)
+                {
+                    ScheduleTakeOff(0f);
+                }
+
+                return;
+            }
+
+            CancelTakeOff();
+            if (!IsFlying || _boss.State == BossState.Groggy)
+            {
+                return;
+            }
+
+            SetFlying(false);
+            Vector3 position = _body.localPosition;
+            Vector3 target = new Vector3(position.x, _bodyBasePosition.y, position.z);
+            PlayBody(_body.DOLocalMove(target, _takeOffDuration).SetEase(Ease.InOutSine), destroyCancellationToken).SuppressCancellationThrow().Forget();
+        }
+
         public override void OnPhaseChanged(int prev, int next)
         {
             if (next >= 2 && !_boss.IsDead && _boss.State != BossState.Groggy)
@@ -419,7 +453,7 @@ namespace Enzeun.Runtime
                 await UniTask.Delay(System.TimeSpan.FromSeconds(delay), cancellationToken: ct).SuppressCancellationThrow();
             }
 
-            if (ct.IsCancellationRequested || _boss.IsDead || _boss.State == BossState.Groggy)
+            if (ct.IsCancellationRequested || _boss.IsDead || _boss.State == BossState.Groggy || _isGroundHold)
             {
                 return;
             }

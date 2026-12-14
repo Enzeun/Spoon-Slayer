@@ -470,6 +470,14 @@ MonoBehaviour:
     m_Localized: Tricks
     m_Metadata:
       m_Items: []
+  - m_Id: 843466155458567
+    m_Localized: Quick Feet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458568
+    m_Localized: Walk and run speed +5% per level
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

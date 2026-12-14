@@ -68,7 +68,7 @@ namespace Enzeun.SO
             new SpoonTier(SpoonMaterial.Bronze, 2, new Color(0.8f, 0.5f, 0.25f), 10),
             new SpoonTier(SpoonMaterial.Iron, 4, new Color(0.25f, 0.25f, 0.28f), 20),
             new SpoonTier(SpoonMaterial.Silver, 8, new Color(0.85f, 0.87f, 0.9f), 28),
-            new SpoonTier(SpoonMaterial.Gold, 16, new Color(1f, 0.82f, 0.2f), 36),
+            new SpoonTier(SpoonMaterial.Gold, 16, new Color(1f, 0.82f, 0.2f), 51),
         };
 
         public IReadOnlyList<SpoonTier> Tiers => _tiers;

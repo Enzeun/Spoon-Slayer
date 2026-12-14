@@ -50,11 +50,15 @@ namespace Enzeun.Runtime
         /// <summary>날아가는 힘 배율(1.2 = +20%). 웃음용 강화(GDD 병맛 가지 후보).</summary>
         public float FlingMultiplier { get; }
 
+        /// <summary>걷기·달리기 속도 배율(1.05 = +5%). 2026-12-15 추가.</summary>
+        public float MoveSpeedMultiplier { get; }
+
         public PlayerStats(int hitDamageBonus, float autoAttackRate, float weakpointBonus, float groggyGainMultiplier,
             float groggyDurationBonus, float groggyDamageBonus, int maxHpBonus, float recoverTimeMultiplier,
             int reviveHitReduction, int groggyDurationLevel, float jumpHeightMultiplier, float hazardResist,
-            float diveCounterBonus, float flingMultiplier)
+            float diveCounterBonus, float flingMultiplier, float moveSpeedMultiplier)
         {
+            MoveSpeedMultiplier = moveSpeedMultiplier;
             JumpHeightMultiplier = jumpHeightMultiplier;
             HazardResist = hazardResist;
             DiveCounterBonus = diveCounterBonus;
@@ -78,7 +82,7 @@ namespace Enzeun.Runtime
         {
             if (tree == null)
             {
-                return new PlayerStats(0, 0f, 0f, 1f, 0f, 0f, 0, 1f, 0, 0, 1f, 0f, 0f, 1f);
+                return new PlayerStats(0, 0f, 0f, 1f, 0f, 0f, 0, 1f, 0, 0, 1f, 0f, 0f, 1f, 1f);
             }
 
             int damage = 0;
@@ -95,6 +99,7 @@ namespace Enzeun.Runtime
             float resist = 0f;
             float diveCounter = 0f;
             float fling = 1f;
+            float move = 1f;
 
             var nodes = tree.Nodes;
             for (int i = 0; i < nodes.Count; i++)
@@ -149,11 +154,14 @@ namespace Enzeun.Runtime
                     case SkillStat.FlingDistance:
                         fling += value;
                         break;
+                    case SkillStat.MoveSpeed:
+                        move += value;
+                        break;
                 }
             }
 
             return new PlayerStats(damage, auto, weak, groggyGain, groggyTime, groggyDamage, hp,
-                Mathf.Clamp(recover, 0.2f, 1f), revive, groggyTimeLevel, jump, Mathf.Clamp(resist, 0f, 0.8f), diveCounter, fling);
+                Mathf.Clamp(recover, 0.2f, 1f), revive, groggyTimeLevel, jump, Mathf.Clamp(resist, 0f, 0.8f), diveCounter, fling, move);
         }
     }
 
@@ -179,11 +187,12 @@ namespace Enzeun.Runtime
         {
             Stats = PlayerStats.FromProgress(_tree);
 
-            // 점프 높이는 이동 컴포넌트가 직접 쓰므로 여기서 넘겨 준다.
+            // 점프 높이·이동 속도는 이동 컴포넌트가 직접 쓰므로 여기서 넘겨 준다.
             PlayerMotor motor = GetComponent<PlayerMotor>();
             if (motor != null)
             {
                 motor.SetJumpHeightMultiplier(Stats.JumpHeightMultiplier);
+                motor.SetMoveSpeedMultiplier(Stats.MoveSpeedMultiplier);
             }
         }
 

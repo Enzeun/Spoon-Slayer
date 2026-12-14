@@ -177,6 +177,12 @@ namespace Enzeun.Runtime
         private int _reportAttackId = -1;
         private BossAttackPattern _forcedPattern;
 
+        // 2페이즈 착지(2026-12-15): 하늘 공격 횟수, 땅에 머무는 중인지와 끝나는 서버 시각, 이번 급강하를 누가 패링했는지.
+        private int _airAttackCount;
+        private bool _isGroundPhase;
+        private double _groundPhaseEnd;
+        private bool _isDiveCrashed;
+
         private double ServerNow => NetworkManager.ServerTime.Time;
 
         /// <summary>
@@ -207,17 +213,61 @@ namespace Enzeun.Runtime
                     continue;
                 }
 
-                await ServerAttackAsync(PickPattern(), ct);
+                EndGroundPhaseIfOver();
+                BossAttackPattern pattern = PickPattern();
+                bool isAirAttack = _boss.Phase >= 2 && !_isGroundPhase;
+                await ServerAttackAsync(pattern, ct);
                 if (_boss.IsDead)
                 {
                     return;
                 }
+
+                CountAirAttack(isAirAttack && !_isDiveCrashed);
 
                 // 간격 동안 그로기 수치가 차면 바로 무릎 꿇게 기다리기를 끊는다.
                 // 람다: 이번 간격의 끝 시각(waitEnd)을 캡처해야 해서 쓴다.
                 float waitEnd = Time.time + PickInterval();
                 await UniTask.WaitUntil(() => Time.time >= waitEnd || _boss.IsGroggyFull || _boss.IsDead, cancellationToken: ct);
             }
+        }
+
+        /// <summary>
+        /// 2페이즈에서 하늘 공격을 정해진 횟수만큼 하면 땅에 내려온다(2026-12-15 사용자 컨펌: 계속 날기만 해서 때릴 수가 없음).
+        /// </summary>
+        private void CountAirAttack(bool isAirAttack)
+        {
+            if (!isAirAttack || _isGroundPhase || _boss.Phase < 2)
+            {
+                return;
+            }
+
+            _airAttackCount++;
+            if (_airAttackCount < _boss.Data.AirAttacksBeforeLanding)
+            {
+                return;
+            }
+
+            _isGroundPhase = true;
+            _groundPhaseEnd = ServerNow + _boss.Data.GroundPhaseDuration;
+            GroundHoldRpc(true);
+        }
+
+        private void EndGroundPhaseIfOver()
+        {
+            if (!_isGroundPhase || ServerNow < _groundPhaseEnd)
+            {
+                return;
+            }
+
+            _isGroundPhase = false;
+            _airAttackCount = 0;
+            GroundHoldRpc(false);
+        }
+
+        [Rpc(SendTo.Everyone)]
+        private void GroundHoldRpc(bool isHolding)
+        {
+            _body.SetGroundHold(isHolding);
         }
 
         /// <summary>
@@ -259,7 +309,7 @@ namespace Enzeun.Runtime
             BossData data = _boss.Data;
             DifficultyData difficulty = _boss.Difficulty;
             _weights.Clear();
-            if (_boss.Phase >= 2)
+            if (_boss.Phase >= 2 && !_isGroundPhase)
             {
                 AddWeight(BossAttackPattern.Dive, data.DiveWeight);
                 AddWeight(BossAttackPattern.Breath, data.BreathWeight);
@@ -505,6 +555,7 @@ namespace Enzeun.Runtime
 
             _attackId++;
             _reportAttackId = _attackId;
+            _isDiveCrashed = false;
 
             BossStrike[] strikes = BuildStrikes(pattern);
 
@@ -533,9 +584,14 @@ namespace Enzeun.Runtime
                 return;
             }
 
-            // 공격 도중 그로기 수치가 찼으면 공격이 끝나자마자 무릎을 꿇는다.
-            if (_boss.IsGroggyFull)
+            // 공격 도중 그로기 수치가 찼거나 급강하를 패링당해 추락했으면 공격이 끝나자마자 무릎을 꿇는다.
+            if (_boss.IsGroggyFull || _isDiveCrashed)
             {
+                if (_isDiveCrashed)
+                {
+                    _airAttackCount = 0;
+                }
+
                 await ServerGroggyAsync(ct);
                 return;
             }
@@ -574,6 +630,11 @@ namespace Enzeun.Runtime
             if (isParried)
             {
                 _boss.AddParryGroggy(groggyGainMultiplier);
+                if (LastPattern == BossAttackPattern.Dive && _boss.Data.DiveParryCrash)
+                {
+                    _isDiveCrashed = true;
+                }
+
                 return;
             }
 

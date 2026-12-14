@@ -62,6 +62,11 @@ namespace Enzeun.Runtime
         {
         }
 
+        /// <summary>2페이즈에서 땅에 머물게 하거나(true) 다시 날게 한다(false). 모든 컴퓨터에서 부른다. 기본은 아무것도 안 한다.</summary>
+        public virtual void SetGroundHold(bool isHolding)
+        {
+        }
+
         #endregion
     }
 }

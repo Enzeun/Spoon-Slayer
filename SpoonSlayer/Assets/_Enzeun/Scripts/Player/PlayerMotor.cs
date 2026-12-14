@@ -41,6 +41,15 @@ namespace Enzeun.Runtime
             JumpHeightMultiplier = Mathf.Max(0.1f, multiplier);
         }
 
+        /// <summary>걷기·달리기 속도 배율(성장 "발 빠르기"). 판이 시작될 때 PlayerGrowth가 정한다.</summary>
+        [ShowInInspector, ReadOnly, LabelText("이동 속도 배율")]
+        public float MoveSpeedMultiplier { get; private set; } = 1f;
+
+        public void SetMoveSpeedMultiplier(float multiplier)
+        {
+            MoveSpeedMultiplier = Mathf.Max(0.1f, multiplier);
+        }
+
         /// <summary>마지막으로 착지할 때 떨어지던 속도(양수, m/s). 착지 연출이 세기를 정할 때 쓴다.</summary>
         [ShowInInspector, ReadOnly, LabelText("마지막 착지 속도")]
         public float LastLandingSpeed { get; private set; }
@@ -95,6 +104,7 @@ namespace Enzeun.Runtime
                 speed = _data.RunSpeed;
             }
 
+            speed *= MoveSpeedMultiplier;
             Vector3 horizontal = (transform.right * intent.Move.x + transform.forward * intent.Move.y) * speed;
             Vector3 velocity = horizontal + Vector3.up * VerticalVelocity;
 

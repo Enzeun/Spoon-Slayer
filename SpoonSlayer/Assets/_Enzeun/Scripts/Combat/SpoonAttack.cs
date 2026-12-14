@@ -124,7 +124,7 @@ namespace Enzeun.Runtime
             int shownDamage = hitbox.Boss.CalculateDamage(BaseDamage, hitbox, _growth.Stats);
 
             SetHitCount(HitCount + 1);
-            SpawnDamageNumber(hit.point + hit.normal * 0.15f, shownDamage);
+            SpawnDamageNumber(shownDamage);
             PlayFeedbacks(_hitFeedbacks, hit.point);
             if (_network != null)
             {
@@ -182,20 +182,33 @@ namespace Enzeun.Runtime
         [BoxGroup("연출"), SerializeField, LabelText("데미지 숫자 프리팹")]
         private DamageNumber _damageNumberPrefab;
 
+        [BoxGroup("연출"), SerializeField, LabelText("데미지 숫자 거리 (조준점 앞, m)")]
+        [Tooltip("맞은 자리 대신 화면 가운데(조준점) 앞 이 거리에 숫자를 띄운다. 보스 몸에 가려지지 않게 하려고(2026-12-15).")]
+        private float _damageNumberDistance = 1.6f;
+
+        [BoxGroup("연출"), SerializeField, LabelText("데미지 숫자 흩어짐 (좌우·위, m)")]
+        private Vector2 _damageNumberSpread = new Vector2(0.35f, 0.25f);
+
         [BoxGroup("연출"), SerializeField, LabelText("보스 타격 피드백 (Feel)")]
         private MMF_Player _hitFeedbacks;
 
         [BoxGroup("연출"), SerializeField, LabelText("보스 아닌 곳 타격 피드백 (Feel, 선택)")]
         private MMF_Player _missFeedbacks;
 
-        private void SpawnDamageNumber(Vector3 position, int damage)
+        /// <summary>
+        /// 데미지 숫자를 화면 기준으로 띄운다. 조준점 앞에서 좌우·위로 조금 흩어지고, 카메라를 따라다녀 화면에서 벗어나지 않는다.
+        /// </summary>
+        private void SpawnDamageNumber(int damage)
         {
             if (_damageNumberPrefab == null)
             {
                 return;
             }
 
-            _damageNumberPrefab.Spawn(position, damage);
+            Vector3 offset = _aimOrigin.right * UnityEngine.Random.Range(-_damageNumberSpread.x, _damageNumberSpread.x)
+                + _aimOrigin.up * UnityEngine.Random.Range(0f, _damageNumberSpread.y);
+            Vector3 position = _aimOrigin.position + _aimOrigin.forward * _damageNumberDistance + offset;
+            _damageNumberPrefab.Spawn(position, damage, _aimOrigin);
         }
 
         private void PlayFeedbacks(MMF_Player feedbacks, Vector3 position)

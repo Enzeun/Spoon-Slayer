@@ -431,6 +431,14 @@ MonoBehaviour:
     m_Key: ui.skill.branch.fun
     m_Metadata:
       m_Items: []
+  - m_Id: 843466155458567
+    m_Key: ui.skill.move.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458568
+    m_Key: ui.skill.move.desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

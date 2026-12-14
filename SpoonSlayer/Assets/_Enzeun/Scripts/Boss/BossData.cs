@@ -189,6 +189,18 @@ namespace Enzeun.SO
         [Tooltip("이 동안만 때릴 수 있다. 지나면 다시 날아오른다.")]
         private float _diveLandedDuration = 5f;
 
+        [BoxGroup("2페이즈 착지 (임시)"), SerializeField, LabelText("착지 전 하늘 공격 횟수"), MinValue(1)]
+        [Tooltip("2페이즈에서 하늘 공격(급강하·브레스·불바다)을 이만큼 하면 땅에 내려와 지상 패턴을 한다(2026-12-15 사용자 컨펌).")]
+        private int _airAttacksBeforeLanding = 2;
+
+        [BoxGroup("2페이즈 착지 (임시)"), SerializeField, LabelText("땅에 머무는 시간(초)"), MinValue(0f)]
+        [Tooltip("이 동안은 1페이즈 패턴(꼬리 휩쓸기·발 구르기 등)을 쓴다. 지나면 다시 날아오른다.")]
+        private float _groundPhaseDuration = 10f;
+
+        [BoxGroup("2페이즈 착지 (임시)"), SerializeField, LabelText("급강하 패링 시 추락(바로 그로기)")]
+        [Tooltip("누구든 급강하를 패링하면 게이지와 상관없이 땅에 처박혀 그로기가 된다(2026-12-15 사용자 컨펌).")]
+        private bool _diveParryCrash = true;
+
         [BoxGroup("불바다 (임시)"), SerializeField, LabelText("준비 시간(초)"), MinValue(0.1f)]
         private float _wipeRaiseDuration = 1.5f;
 
@@ -211,6 +223,9 @@ namespace Enzeun.SO
         public float DiveRadius => _diveRadius;
         public float DiveGroggyMultiplier => _diveGroggyMultiplier;
         public float DiveLandedDuration => _diveLandedDuration;
+        public int AirAttacksBeforeLanding => _airAttacksBeforeLanding;
+        public float GroundPhaseDuration => _groundPhaseDuration;
+        public bool DiveParryCrash => _diveParryCrash;
         public float WipeRaiseDuration => _wipeRaiseDuration;
         public float WipeWarnDuration => _wipeWarnDuration;
 

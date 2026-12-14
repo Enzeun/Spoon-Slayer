@@ -466,6 +466,37 @@ MonoBehaviour:
       _tier: 4
     - _cost: 40
       _tier: 3
+  - _id: move
+    _branch: 4
+    _stat: 14
+    _valuePerLevel: 0.05
+    _displayName:
+      m_TableReference:
+        m_TableCollectionName: UI
+      m_TableEntryReference:
+        m_KeyId: 0
+        m_Key: ui.skill.move.name
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    _description:
+      m_TableReference:
+        m_TableCollectionName: UI
+      m_TableEntryReference:
+        m_KeyId: 0
+        m_Key: ui.skill.move.desc
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    _requiredNodeId: grip
+    _requiredLevel: 1
+    _levels:
+    - _cost: 20
+      _tier: 5
+    - _cost: 40
+      _tier: 4
+    - _cost: 70
+      _tier: 3
   references:
     version: 2
     RefIds: []

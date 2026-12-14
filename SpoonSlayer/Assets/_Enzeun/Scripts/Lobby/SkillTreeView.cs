@@ -296,6 +296,7 @@ namespace Enzeun.Runtime
                 case SkillStat.HazardResist:
                 case SkillStat.DiveCounter:
                 case SkillStat.FlingDistance:
+                case SkillStat.MoveSpeed:
                     return Mathf.RoundToInt(node.ValuePerLevel * 100f);
                 case SkillStat.GroggyDuration:
                     return node.ValuePerLevel;

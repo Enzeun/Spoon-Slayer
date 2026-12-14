@@ -23,7 +23,7 @@ namespace Enzeun.SO
 
         [BoxGroup("타격"), SerializeField, LabelText("기본 1타 데미지"), MinValue(1)]
         [Tooltip("재질은 외형이고 데미지는 스킬 트리(1타 데미지)가 올린다(2026-12-11 확정).")]
-        private int _baseHitDamage = 1;
+        private int _baseHitDamage = 2;
 
         [BoxGroup("타격"), SerializeField, LabelText("타격 사거리(m) (임시)"), MinValue(0.1f)]
         private float _hitRange = 2.5f;
@@ -56,7 +56,7 @@ namespace Enzeun.SO
         private float _parryEarlyLockout = 0.5f;
 
         [BoxGroup("패링"), SerializeField, LabelText("실패 시 날아가는 속도(m/s) (임시)"), MinValue(0f)]
-        private float _knockbackForce = 25f;
+        private float _knockbackForce = 17.5f;
 
         [BoxGroup("패링"), SerializeField, LabelText("날아가는 각도(도) (임시)"), Range(0f, 89f)]
         private float _knockbackAngle = 50f;
@@ -74,7 +74,7 @@ namespace Enzeun.SO
         #region Groggy
 
         [BoxGroup("그로기"), SerializeField, LabelText("지속 시간(초) (제안)"), MinValue(0f)]
-        private float _groggyDuration = 4f;
+        private float _groggyDuration = 8f;
 
         [BoxGroup("그로기"), SerializeField, LabelText("받는 데미지 배율 (제안)"), MinValue(1f)]
         private float _groggyDamageMultiplier = 3f;

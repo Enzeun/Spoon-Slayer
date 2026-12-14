@@ -31,7 +31,7 @@ MonoBehaviour:
     _color: {r: 0.85, g: 0.87, b: 0.9, a: 1}
   - _material: 5
     _damage: 16
-    _requiredUpgrades: 48
+    _requiredUpgrades: 51
     _color: {r: 1, g: 0.82, b: 0.2, a: 1}
   _finalBossId: reddragon
   _dragonColor: {r: 0.75, g: 0.08, b: 0.05, a: 1}
