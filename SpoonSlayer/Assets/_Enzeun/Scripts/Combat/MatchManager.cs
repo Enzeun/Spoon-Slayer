@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using MoreMountains.Feedbacks;
@@ -7,6 +8,7 @@ using Sirenix.OdinInspector;
 using Unity.Cinemachine;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Enzeun.Runtime
 {
@@ -194,11 +196,10 @@ namespace Enzeun.Runtime
                 return;
             }
 
+            // 플레이어는 모두가 이 씬을 다 불러온 뒤에 만든다. 대기실에서 넘어올 때 클라이언트가 아직 불러오는 중에 만들면
+            // 그 생성 메시지를 놓쳐 클라이언트 화면이 멈춘다(2026-12-14 Steam 친구 테스트 버그).
             NetworkManager.OnClientConnectedCallback += OnClientConnected;
-            foreach (ulong clientId in NetworkManager.ConnectedClientsIds)
-            {
-                SpawnPlayer(clientId);
-            }
+            NetworkManager.SceneManager.OnLoadEventCompleted += OnLoadEventCompleted;
         }
 
         public override void OnNetworkDespawn()
@@ -206,6 +207,24 @@ namespace Enzeun.Runtime
             if (NetworkManager != null)
             {
                 NetworkManager.OnClientConnectedCallback -= OnClientConnected;
+                if (NetworkManager.SceneManager != null)
+                {
+                    NetworkManager.SceneManager.OnLoadEventCompleted -= OnLoadEventCompleted;
+                }
+            }
+        }
+
+        /// <summary>이 씬을 모두 불러왔을 때(호스트에서만). 불러오기를 끝낸 사람마다 플레이어를 만든다.</summary>
+        private void OnLoadEventCompleted(string sceneName, LoadSceneMode loadSceneMode, List<ulong> clientsCompleted, List<ulong> clientsTimedOut)
+        {
+            if (sceneName != gameObject.scene.name)
+            {
+                return;
+            }
+
+            foreach (ulong clientId in clientsCompleted)
+            {
+                SpawnPlayer(clientId);
             }
         }
 

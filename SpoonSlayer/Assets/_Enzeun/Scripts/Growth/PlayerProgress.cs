@@ -54,6 +54,9 @@ namespace Enzeun.Runtime
         private static ProgressSaveData _data;
         private static readonly Dictionary<string, int> Levels = new Dictionary<string, int>();
 
+        /// <summary>트리의 시작 칸. 처음부터 열려 있다(2026-12-14 사용자 결정).</summary>
+        private const string StartNodeId = "grip";
+
         public static int Currency
         {
             get
@@ -206,6 +209,7 @@ namespace Enzeun.Runtime
         {
             _data = new ProgressSaveData();
             Levels.Clear();
+            OpenStartNode();
             Save();
             CurrencyChanged?.Invoke(0, 0);
             NodeLevelChanged?.Invoke(string.Empty, 0);
@@ -273,6 +277,17 @@ namespace Enzeun.Runtime
             for (int i = 0; i < count; i++)
             {
                 Levels[_data.nodeIds[i]] = _data.nodeLevels[i];
+            }
+
+            OpenStartNode();
+        }
+
+        /// <summary>시작 칸(숟가락 쥐기)이 닫혀 있으면 1단계로 연다. 저장은 다음 변경 때 함께 된다.</summary>
+        private static void OpenStartNode()
+        {
+            if (!Levels.TryGetValue(StartNodeId, out int level) || level < 1)
+            {
+                Levels[StartNodeId] = 1;
             }
         }
 
