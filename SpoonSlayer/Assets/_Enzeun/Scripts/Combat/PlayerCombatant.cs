@@ -160,6 +160,9 @@ namespace Enzeun.Runtime
         [ShowInInspector, ReadOnly, LabelText("패링 성공 횟수")]
         public int ParrySuccessCount { get; private set; }
 
+        /// <summary>마지막으로 패링에 성공한 시각(Time.time). 성장 "받아치기"가 쓴다.</summary>
+        public float LastParrySuccessTime { get; private set; } = float.NegativeInfinity;
+
         [ShowInInspector, ReadOnly, LabelText("날아간 횟수")]
         public int FlungCount { get; private set; }
 
@@ -181,13 +184,15 @@ namespace Enzeun.Runtime
         /// <param name="impactTime">발이 땅에 닿은 시각(Time.time).</param>
         /// <param name="isUnderFoot">발에 깔렸는지. 깔리면 패링해도 날아간다(임시 규칙).</param>
         /// <param name="strike">공격 정보. 패링할 수 없는 공격(회피)은 범위 안이면 무조건 날아간다. 판정 창은 난이도 값.</param>
-        public bool ResolveStomp(Vector3 impactCenter, float impactTime, bool isUnderFoot, BossStrike strike)
+        /// <param name="hitsToDown">난이도의 "이 횟수만큼 맞으면 다운". 1대 피해량을 정한다.</param>
+        public bool ResolveStomp(Vector3 impactCenter, float impactTime, bool isUnderFoot, BossStrike strike, int hitsToDown)
         {
             bool isParryable = strike.IsParryable;
             bool isParried = isParryable && !isUnderFoot && _parry.IsParrySuccess(impactTime, strike.WarnDuration, strike.LateGrace);
             if (isParried)
             {
                 SetParrySuccessCount(ParrySuccessCount + 1);
+                LastParrySuccessTime = Time.time;
                 if (_parryFeedbacks != null)
                 {
                     _parryFeedbacks.PlayFeedbacks();
@@ -203,19 +208,19 @@ namespace Enzeun.Runtime
             }
 
             PlayerStats stats = _growth.Stats;
-            int damage = _combatData.ParryFailDamage;
+            // 1대 피해 = 기본 체력 ÷ (난이도의 다운 횟수 + "한 대 더 버티기"). 2026-12-15 사용자 결정: 캐주얼 3대, 하드 2대, 코리안 1대.
+            int hits = Mathf.Max(1, hitsToDown + stats.ExtraHits);
+            int damage = Mathf.CeilToInt(_health.BaseMaxHp / (float)hits);
             if (strike.Pattern == BossAttackPattern.Wipe)
             {
-                // 코리안 즉사기: 엄폐하지 못하면 바로 다운(피해 감소 무시).
+                // 코리안 즉사기: 엄폐하지 못하면 바로 다운.
                 damage = int.MaxValue / 2;
             }
-            else if (!isParryable)
-            {
-                damage = Mathf.Max(1, Mathf.RoundToInt(damage * (1f - stats.HazardResist)));
-            }
 
+            // 날아가는 세기 = 기본 × (1 − "낙법").
             _health.TakeDamage(damage);
-            _ragdoll.Fling(this, CalculateKnockback(impactCenter) * stats.FlingMultiplier);
+            float flingScale = 1f - stats.BreakfallReduction;
+            _ragdoll.Fling(this, CalculateKnockback(impactCenter) * flingScale);
             SetFlungCount(FlungCount + 1);
             return false;
         }

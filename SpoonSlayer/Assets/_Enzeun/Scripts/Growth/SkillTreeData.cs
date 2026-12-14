@@ -18,14 +18,22 @@ namespace Enzeun.SO
         GroggyGain = 4,
         GroggyDuration = 5,
         GroggyDamage = 6,
-        MaxHp = 7,
+        /// <summary>한 대 더 버티기(옛 "최대 체력"). 에셋에는 숫자로 저장되므로 이름만 바꿨다(2026-12-15).</summary>
+        ExtraHit = 7,
         FastRecover = 8,
         ReviveHits = 9,
         JumpHeight = 10,
-        HazardResist = 11,
+        /// <summary>낙법(옛 "불꽃 견디기", 에셋에는 숫자로 저장되므로 이름만 바꿨다). 2026-12-15.</summary>
+        Breakfall = 11,
         DiveCounter = 12,
-        FlingDistance = 13,
+        // 13은 옛 "더 멀리 날아가기"(2026-12-15 삭제). 번호는 다시 쓰지 않는다.
         MoveSpeed = 14,
+        /// <summary>긴 숟가락: 공격 사거리 +m.</summary>
+        Reach = 15,
+        /// <summary>대박 숟가락: 한 대가 대박이 될 확률.</summary>
+        Jackpot = 16,
+        /// <summary>받아치기: 패링 성공 뒤 데미지 +비율.</summary>
+        Counter = 17,
     }
 
     /// <summary>
@@ -211,15 +219,19 @@ namespace Enzeun.SO
                 new SkillNode("groggy", SkillBranch.Parry, SkillStat.GroggyGain, 0.1f, "grip", 1, L(20, 5), L(20, 5), L(40, 4), L(70, 3), L(110, 2)),
                 new SkillNode("groggytime", SkillBranch.Parry, SkillStat.GroggyDuration, 0.5f, "groggy", 3, L(40, 4), L(70, 3), L(110, 2)),
                 new SkillNode("groggydmg", SkillBranch.Parry, SkillStat.GroggyDamage, 0.1f, "groggy", 5, L(110, 2), L(110, 2), L(160, 1)),
-                new SkillNode("hp", SkillBranch.Survival, SkillStat.MaxHp, 10f, "grip", 1, L(20, 5), L(20, 5), L(40, 4), L(70, 3), L(110, 2)),
-                new SkillNode("getup", SkillBranch.Survival, SkillStat.FastRecover, 0.1f, "hp", 2, L(40, 4), L(70, 3), L(110, 2)),
-                new SkillNode("cpr", SkillBranch.Survival, SkillStat.ReviveHits, 2f, "hp", 5, L(110, 2), L(110, 2), L(160, 1)),
+                // 2026-12-15 사용자 결정: 체력 강화는 1단계(한 대 더 버티기)만. 뒤 칸 조건도 그에 맞춰 옮겼다.
+                new SkillNode("hp", SkillBranch.Survival, SkillStat.ExtraHit, 1f, "grip", 1, L(70, 3)),
+                new SkillNode("getup", SkillBranch.Survival, SkillStat.FastRecover, 0.1f, "hp", 1, L(40, 4), L(70, 3), L(110, 2)),
+                new SkillNode("cpr", SkillBranch.Survival, SkillStat.ReviveHits, 2f, "getup", 3, L(110, 2), L(110, 2), L(160, 1)),
 
                 // 2026-12-12 추가: 보스 대응 칸(Tier마다 그 Tier를 연 보스를 공략하는 칸)과 웃음 가지. 작업메모 2026-12-12.
                 new SkillNode("jump", SkillBranch.Fun, SkillStat.JumpHeight, 0.15f, "grip", 1, L(70, 3), L(110, 2), L(160, 1)),
-                new SkillNode("resist", SkillBranch.Survival, SkillStat.HazardResist, 0.15f, "getup", 1, L(70, 3), L(110, 2), L(160, 1)),
+                new SkillNode("resist", SkillBranch.Survival, SkillStat.Breakfall, 0.1f, "getup", 1, L(70, 3), L(110, 2), L(160, 1)),
                 new SkillNode("dive", SkillBranch.Parry, SkillStat.DiveCounter, 0.3f, "groggytime", 1, L(110, 2), L(160, 1), L(160, 1)),
-                new SkillNode("fling", SkillBranch.Fun, SkillStat.FlingDistance, 0.2f, "grip", 1, L(10, 5), L(20, 4), L(40, 3)),
+// 2026-12-15 사용자 결정: "더 멀리 날아가기"를 빼고 긴 숟가락·대박 숟가락·받아치기를 넣는다(낙법과 반대라 헷갈림).
+                new SkillNode("reach", SkillBranch.Fun, SkillStat.Reach, 0.3f, "grip", 1, L(20, 5), L(40, 4), L(70, 3)),
+                new SkillNode("jackpot", SkillBranch.Attack, SkillStat.Jackpot, 0.02f, "damage", 1, L(40, 4), L(70, 3), L(110, 2)),
+                new SkillNode("counter", SkillBranch.Parry, SkillStat.Counter, 0.5f, "groggy", 1, L(40, 4), L(70, 3), L(110, 2)),
 
                 // 2026-12-15 사용자 컨펌: 날아간 뒤 보스에게 돌아오는 시간을 줄인다. 회피가 너무 쉬워지지 않게 최대 +15%.
                 new SkillNode("move", SkillBranch.Fun, SkillStat.MoveSpeed, 0.05f, "grip", 1, L(20, 5), L(40, 4), L(70, 3)),

@@ -293,12 +293,14 @@ namespace Enzeun.Runtime
                 case SkillStat.GroggyDamage:
                 case SkillStat.FastRecover:
                 case SkillStat.JumpHeight:
-                case SkillStat.HazardResist:
+                case SkillStat.Breakfall:
                 case SkillStat.DiveCounter:
-                case SkillStat.FlingDistance:
                 case SkillStat.MoveSpeed:
+                case SkillStat.Jackpot:
+                case SkillStat.Counter:
                     return Mathf.RoundToInt(node.ValuePerLevel * 100f);
                 case SkillStat.GroggyDuration:
+                case SkillStat.Reach:
                     return node.ValuePerLevel;
                 default:
                     return Mathf.RoundToInt(node.ValuePerLevel);

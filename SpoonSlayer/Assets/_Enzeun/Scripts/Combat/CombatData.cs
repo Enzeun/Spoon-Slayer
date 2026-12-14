@@ -23,7 +23,7 @@ namespace Enzeun.SO
 
         [BoxGroup("타격"), SerializeField, LabelText("기본 1타 데미지"), MinValue(1)]
         [Tooltip("재질은 외형이고 데미지는 스킬 트리(1타 데미지)가 올린다(2026-12-11 확정).")]
-        private int _baseHitDamage = 2;
+        private int _baseHitDamage = 1;
 
         [BoxGroup("타격"), SerializeField, LabelText("타격 사거리(m) (임시)"), MinValue(0.1f)]
         private float _hitRange = 2.5f;
@@ -32,6 +32,17 @@ namespace Enzeun.SO
         public int BaseHitDamage => _baseHitDamage;
         public float HitRange => _hitRange;
 
+        [BoxGroup("타격"), SerializeField, LabelText("대박 숟가락 데미지 배율"), MinValue(1f)]
+        [Tooltip("성장 \"대박 숟가락\"이 터졌을 때 한 대에 곱한다(2026-12-15 사용자 결정 10배).")]
+        private float _jackpotMultiplier = 10f;
+
+        [BoxGroup("타격"), SerializeField, LabelText("받아치기 지속(초)"), MinValue(0f)]
+        [Tooltip("성장 \"받아치기\": 패링에 성공한 뒤 이 시간 동안 데미지가 오른다(2026-12-15 사용자 결정 2초).")]
+        private float _counterDuration = 2f;
+
+        public float JackpotMultiplier => _jackpotMultiplier;
+        public float CounterDuration => _counterDuration;
+
         #endregion
 
         #region Parry
@@ -39,9 +50,6 @@ namespace Enzeun.SO
         [BoxGroup("패링"), SerializeField, LabelText("판정 창 = 빛 켜진 시간(초) (난이도가 없을 때만)"), MinValue(0.05f)]
         [Tooltip("빛은 충돌 이만큼 전에 켜져서 충돌(+늦은 입력 허용)까지 켜져 있다. 빛이 보이는 동안 누르면 패링 성공(2026-12-11 사용자 결정).")]
         private float _parryWindow = 0.6f;
-
-        [BoxGroup("패링"), SerializeField, LabelText("실패 피해 (제안)"), MinValue(0)]
-        private int _parryFailDamage = 10;
 
         [BoxGroup("패링"), SerializeField, LabelText("충돌 뒤 늦은 입력 허용(초) (난이도가 없을 때만)"), MinValue(0f)]
         [Tooltip("충돌 순간보다 살짝 늦게 눌러도 인정한다. 빛도 이때까지 켜져 있다. 프레임·온라인 지연 보정.")]
@@ -62,7 +70,6 @@ namespace Enzeun.SO
         private float _knockbackAngle = 50f;
 
         public float ParryWindow => _parryWindow;
-        public int ParryFailDamage => _parryFailDamage;
         public float ParryLateGrace => _parryLateGrace;
         public float ParryCooldown => _parryCooldown;
         public float ParryEarlyLockout => _parryEarlyLockout;

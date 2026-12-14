@@ -13,10 +13,9 @@ MonoBehaviour:
   m_Name: CombatData
   m_EditorClassIdentifier: Assembly-CSharp::Enzeun.SO.CombatData
   _maxHitsPerSecond: 10
-  _baseHitDamage: 2
+  _baseHitDamage: 1
   _hitRange: 2.5
   _parryWindow: 0.6
-  _parryFailDamage: 10
   _parryLateGrace: 0.08
   _parryCooldown: 0.5
   _parryEarlyLockout: 0.5

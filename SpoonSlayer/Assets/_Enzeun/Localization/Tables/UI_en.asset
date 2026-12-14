@@ -383,11 +383,11 @@ MonoBehaviour:
       m_Items:
       - rid: 1931180241634722251
   - m_Id: 712034430976045
-    m_Localized: Max HP
+    m_Localized: One More Hit
     m_Metadata:
       m_Items: []
   - m_Id: 712034430976046
-    m_Localized: Max HP +{0}
+    m_Localized: Hits you can take before going down +{0}
     m_Metadata:
       m_Items:
       - rid: 1931180241634722251
@@ -440,11 +440,11 @@ MonoBehaviour:
       m_Items:
       - rid: 1931180241634722251
   - m_Id: 843466155458560
-    m_Localized: Flame Guard
+    m_Localized: Breakfall
     m_Metadata:
       m_Items: []
   - m_Id: 843466155458561
-    m_Localized: Damage from unparryable attacks -{0}% (breath, tail, escape attacks)
+    m_Localized: Knockback from boss attacks -{0}%
     m_Metadata:
       m_Items:
       - rid: 1931180241634722251
@@ -458,11 +458,11 @@ MonoBehaviour:
       m_Items:
       - rid: 1931180241634722251
   - m_Id: 843466155458564
-    m_Localized: Fly Further
+    m_Localized: Long Spoon
     m_Metadata:
       m_Items: []
   - m_Id: 843466155458565
-    m_Localized: Knockback force +{0}% (does not help at all)
+    m_Localized: Attack reach +{0}m
     m_Metadata:
       m_Items:
       - rid: 1931180241634722251
@@ -476,6 +476,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 843466155458568
     m_Localized: Walk and run speed +5% per level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458569
+    m_Localized: Jackpot Spoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458570
+    m_Localized: 2% chance per level for a hit to deal 10x damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458571
+    m_Localized: Counter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458572
+    m_Localized: Damage +50% per level for 2s after a successful parry
     m_Metadata:
       m_Items: []
   references:

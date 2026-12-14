@@ -27,7 +27,8 @@ namespace Enzeun.Runtime
         /// <summary>그로기 중 내가 주는 데미지에 더하는 비율.</summary>
         public float GroggyDamageBonus { get; }
 
-        public int MaxHpBonus { get; }
+        /// <summary>다운까지 더 버티는 횟수(성장 "한 대 더 버티기"). 2026-12-15.</summary>
+        public int ExtraHits { get; }
 
         /// <summary>날아간 뒤 일어나는 최대 시간 배율(0.9 = −10%).</summary>
         public float RecoverTimeMultiplier { get; }
@@ -41,35 +42,43 @@ namespace Enzeun.Runtime
         /// <summary>점프 높이 배율(1.15 = +15%). 드래곤 꼬리 휩쓸기 대응(2026-12-12).</summary>
         public float JumpHeightMultiplier { get; }
 
-        /// <summary>패링할 수 없는 공격(회피·꼬리·브레스) 피해 감소 비율(0.15 = −15%). 불바다 즉사에는 안 통한다.</summary>
-        public float HazardResist { get; }
+        /// <summary>보스 공격에 맞아 날아가는 세기 감소 비율(0.1 = −10%). 2026-12-15 "불꽃 견디기"에서 바꿈(피해 감소는 다운 횟수 규칙을 깨서 없앰).</summary>
+        public float BreakfallReduction { get; }
 
         /// <summary>급강하를 받아칠 때 그로기에 더하는 비율(0.3 = +30%).</summary>
         public float DiveCounterBonus { get; }
 
-        /// <summary>날아가는 힘 배율(1.2 = +20%). 웃음용 강화(GDD 병맛 가지 후보).</summary>
-        public float FlingMultiplier { get; }
+        /// <summary>공격 사거리에 더하는 거리(m). "긴 숟가락", 2026-12-15 ("더 멀리 날아가기"를 바꿈).</summary>
+        public float ReachBonus { get; }
+
+        /// <summary>한 대가 대박(데미지 배율은 CombatData)이 될 확률(0.02 = 2%). "대박 숟가락", 2026-12-15.</summary>
+        public float JackpotChance { get; }
+
+        /// <summary>패링 성공 뒤 잠깐 동안 데미지에 더하는 비율(0.5 = +50%). "받아치기", 2026-12-15.</summary>
+        public float CounterBonus { get; }
 
         /// <summary>걷기·달리기 속도 배율(1.05 = +5%). 2026-12-15 추가.</summary>
         public float MoveSpeedMultiplier { get; }
 
         public PlayerStats(int hitDamageBonus, float autoAttackRate, float weakpointBonus, float groggyGainMultiplier,
-            float groggyDurationBonus, float groggyDamageBonus, int maxHpBonus, float recoverTimeMultiplier,
-            int reviveHitReduction, int groggyDurationLevel, float jumpHeightMultiplier, float hazardResist,
-            float diveCounterBonus, float flingMultiplier, float moveSpeedMultiplier)
+            float groggyDurationBonus, float groggyDamageBonus, int extraHits, float recoverTimeMultiplier,
+            int reviveHitReduction, int groggyDurationLevel, float jumpHeightMultiplier, float breakfallReduction,
+            float diveCounterBonus, float reachBonus, float moveSpeedMultiplier, float jackpotChance, float counterBonus)
         {
+            ReachBonus = reachBonus;
+            JackpotChance = jackpotChance;
+            CounterBonus = counterBonus;
             MoveSpeedMultiplier = moveSpeedMultiplier;
             JumpHeightMultiplier = jumpHeightMultiplier;
-            HazardResist = hazardResist;
+            BreakfallReduction = breakfallReduction;
             DiveCounterBonus = diveCounterBonus;
-            FlingMultiplier = flingMultiplier;
             HitDamageBonus = hitDamageBonus;
             AutoAttackRate = autoAttackRate;
             WeakpointBonus = weakpointBonus;
             GroggyGainMultiplier = groggyGainMultiplier;
             GroggyDurationBonus = groggyDurationBonus;
             GroggyDamageBonus = groggyDamageBonus;
-            MaxHpBonus = maxHpBonus;
+            ExtraHits = extraHits;
             RecoverTimeMultiplier = recoverTimeMultiplier;
             ReviveHitReduction = reviveHitReduction;
             GroggyDurationLevel = groggyDurationLevel;
@@ -82,7 +91,7 @@ namespace Enzeun.Runtime
         {
             if (tree == null)
             {
-                return new PlayerStats(0, 0f, 0f, 1f, 0f, 0f, 0, 1f, 0, 0, 1f, 0f, 0f, 1f, 1f);
+                return new PlayerStats(0, 0f, 0f, 1f, 0f, 0f, 0, 1f, 0, 0, 1f, 0f, 0f, 0f, 1f, 0f, 0f);
             }
 
             int damage = 0;
@@ -98,14 +107,17 @@ namespace Enzeun.Runtime
             float jump = 1f;
             float resist = 0f;
             float diveCounter = 0f;
-            float fling = 1f;
+            float reach = 0f;
             float move = 1f;
+            float jackpot = 0f;
+            float counter = 0f;
 
             var nodes = tree.Nodes;
             for (int i = 0; i < nodes.Count; i++)
             {
                 SkillNode node = nodes[i];
-                int level = PlayerProgress.GetLevel(node.Id);
+                // 최대 단계가 줄어든 칸(2026-12-15 체력 5단계 → 1단계)은 예전 저장 값이 커도 최대 단계까지만 센다.
+                int level = Mathf.Min(PlayerProgress.GetLevel(node.Id), node.MaxLevel);
                 if (level <= 0)
                 {
                     continue;
@@ -133,7 +145,7 @@ namespace Enzeun.Runtime
                     case SkillStat.GroggyDamage:
                         groggyDamage += value;
                         break;
-                    case SkillStat.MaxHp:
+                    case SkillStat.ExtraHit:
                         hp += Mathf.RoundToInt(value);
                         break;
                     case SkillStat.FastRecover:
@@ -145,14 +157,20 @@ namespace Enzeun.Runtime
                     case SkillStat.JumpHeight:
                         jump += value;
                         break;
-                    case SkillStat.HazardResist:
+                    case SkillStat.Breakfall:
                         resist += value;
                         break;
                     case SkillStat.DiveCounter:
                         diveCounter += value;
                         break;
-                    case SkillStat.FlingDistance:
-                        fling += value;
+                    case SkillStat.Reach:
+                        reach += value;
+                        break;
+                    case SkillStat.Jackpot:
+                        jackpot += value;
+                        break;
+                    case SkillStat.Counter:
+                        counter += value;
                         break;
                     case SkillStat.MoveSpeed:
                         move += value;
@@ -161,7 +179,7 @@ namespace Enzeun.Runtime
             }
 
             return new PlayerStats(damage, auto, weak, groggyGain, groggyTime, groggyDamage, hp,
-                Mathf.Clamp(recover, 0.2f, 1f), revive, groggyTimeLevel, jump, Mathf.Clamp(resist, 0f, 0.8f), diveCounter, fling, move);
+                Mathf.Clamp(recover, 0.2f, 1f), revive, groggyTimeLevel, jump, Mathf.Clamp(resist, 0f, 0.8f), diveCounter, reach, move, Mathf.Clamp01(jackpot), counter);
         }
     }
 

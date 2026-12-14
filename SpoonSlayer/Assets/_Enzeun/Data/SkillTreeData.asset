@@ -248,7 +248,7 @@ MonoBehaviour:
   - _id: hp
     _branch: 3
     _stat: 7
-    _valuePerLevel: 10
+    _valuePerLevel: 1
     _displayName:
       m_TableReference:
         m_TableCollectionName: UI
@@ -270,16 +270,8 @@ MonoBehaviour:
     _requiredNodeId: grip
     _requiredLevel: 1
     _levels:
-    - _cost: 20
-      _tier: 5
-    - _cost: 20
-      _tier: 5
-    - _cost: 40
-      _tier: 4
     - _cost: 70
       _tier: 3
-    - _cost: 110
-      _tier: 2
   - _id: getup
     _branch: 3
     _stat: 8
@@ -303,7 +295,7 @@ MonoBehaviour:
       m_WaitForCompletion: 0
       m_LocalVariables: []
     _requiredNodeId: hp
-    _requiredLevel: 2
+    _requiredLevel: 1
     _levels:
     - _cost: 40
       _tier: 4
@@ -333,8 +325,8 @@ MonoBehaviour:
       m_FallbackState: 0
       m_WaitForCompletion: 0
       m_LocalVariables: []
-    _requiredNodeId: hp
-    _requiredLevel: 5
+    _requiredNodeId: getup
+    _requiredLevel: 3
     _levels:
     - _cost: 110
       _tier: 2
@@ -376,7 +368,7 @@ MonoBehaviour:
   - _id: resist
     _branch: 3
     _stat: 11
-    _valuePerLevel: 0.15
+    _valuePerLevel: 0.1
     _displayName:
       m_TableReference:
         m_TableCollectionName: UI
@@ -435,16 +427,16 @@ MonoBehaviour:
       _tier: 1
     - _cost: 160
       _tier: 1
-  - _id: fling
+  - _id: reach
     _branch: 4
-    _stat: 13
-    _valuePerLevel: 0.2
+    _stat: 15
+    _valuePerLevel: 0.3
     _displayName:
       m_TableReference:
         m_TableCollectionName: UI
       m_TableEntryReference:
         m_KeyId: 0
-        m_Key: ui.skill.fling.name
+        m_Key: ui.skill.reach.name
       m_FallbackState: 0
       m_WaitForCompletion: 0
       m_LocalVariables: []
@@ -453,19 +445,81 @@ MonoBehaviour:
         m_TableCollectionName: UI
       m_TableEntryReference:
         m_KeyId: 0
-        m_Key: ui.skill.fling.desc
+        m_Key: ui.skill.reach.desc
       m_FallbackState: 0
       m_WaitForCompletion: 0
       m_LocalVariables: []
     _requiredNodeId: grip
     _requiredLevel: 1
     _levels:
-    - _cost: 10
-      _tier: 5
     - _cost: 20
-      _tier: 4
+      _tier: 5
     - _cost: 40
+      _tier: 4
+    - _cost: 70
       _tier: 3
+  - _id: jackpot
+    _branch: 1
+    _stat: 16
+    _valuePerLevel: 0.02
+    _displayName:
+      m_TableReference:
+        m_TableCollectionName: UI
+      m_TableEntryReference:
+        m_KeyId: 0
+        m_Key: ui.skill.jackpot.name
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    _description:
+      m_TableReference:
+        m_TableCollectionName: UI
+      m_TableEntryReference:
+        m_KeyId: 0
+        m_Key: ui.skill.jackpot.desc
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    _requiredNodeId: damage
+    _requiredLevel: 1
+    _levels:
+    - _cost: 40
+      _tier: 4
+    - _cost: 70
+      _tier: 3
+    - _cost: 110
+      _tier: 2
+  - _id: counter
+    _branch: 2
+    _stat: 17
+    _valuePerLevel: 0.5
+    _displayName:
+      m_TableReference:
+        m_TableCollectionName: UI
+      m_TableEntryReference:
+        m_KeyId: 0
+        m_Key: ui.skill.counter.name
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    _description:
+      m_TableReference:
+        m_TableCollectionName: UI
+      m_TableEntryReference:
+        m_KeyId: 0
+        m_Key: ui.skill.counter.desc
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    _requiredNodeId: groggy
+    _requiredLevel: 1
+    _levels:
+    - _cost: 40
+      _tier: 4
+    - _cost: 70
+      _tier: 3
+    - _cost: 110
+      _tier: 2
   - _id: move
     _branch: 4
     _stat: 14

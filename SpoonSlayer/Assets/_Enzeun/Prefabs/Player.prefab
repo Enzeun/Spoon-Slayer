@@ -756,10 +756,14 @@ MonoBehaviour:
   _aimOrigin: {fileID: 1352393952464533425}
   _growth: {fileID: 2992169903356276820}
   _network: {fileID: 8681786935524775032}
+  _combatant: {fileID: 2178332513526543541}
   _hitMask:
     serializedVersion: 2
     m_Bits: 4294967195
   _damageNumberPrefab: {fileID: 7046046755336388211, guid: c7bd6d5320934e54a9a2d5315ba63470, type: 3}
+  _jackpotNumberPrefab: {fileID: 7046046755336388211, guid: a84a7fc06d27fc64c9abc742eb0c8a07, type: 3}
+  _damageNumberDistance: 1.6
+  _damageNumberSpread: {x: 0.35, y: 0.25}
   _hitFeedbacks: {fileID: 5028083193699974055}
   _missFeedbacks: {fileID: 2085565061486326340}
 --- !u!114 &5447429155820291956
@@ -832,6 +836,7 @@ MonoBehaviour:
   _growth: {fileID: 2992169903356276820}
   _parryFeedbacks: {fileID: 8107992121026758255}
   _parryEarlyFeedbacks: {fileID: 8940626889534361600}
+  _dodgeFeedbacks: {fileID: 0}
 --- !u!114 &5200451629053493303
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -108,6 +108,12 @@ namespace Enzeun.SO
 
         public bool AllowWipe => _allowWipe;
 
+        [BoxGroup("플레이어 피해"), SerializeField, LabelText("이 횟수만큼 맞으면 다운"), MinValue(1)]
+        [Tooltip("보스 공격 1대의 피해 = 기본 체력 ÷ (이 횟수 + 성장 \"한 대 더 버티기\"). 2026-12-15 사용자 결정: 캐주얼 3, 하드 2, 코리안 1.")]
+        private int _hitsToDown = 3;
+
+        public int HitsToDown => _hitsToDown;
+
         #endregion
     }
 }

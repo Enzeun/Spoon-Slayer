@@ -35,6 +35,7 @@ MonoBehaviour:
   _enrageComboWeightMultiplier: 4
   _enrageComboExtra: 2
   _allowWipe: 1
+  _hitsToDown: 1
   references:
     version: 2
     RefIds: []

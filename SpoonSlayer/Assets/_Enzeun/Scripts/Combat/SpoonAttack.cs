@@ -38,6 +38,9 @@ namespace Enzeun.Runtime
         [BoxGroup("참조"), SerializeField, LabelText("네트워크 (남에게 타격 소리 알림)")]
         private PlayerNetwork _network;
 
+        [BoxGroup("참조"), SerializeField, LabelText("전투 (받아치기용, 비면 부모에서 찾음)")]
+        private PlayerCombatant _combatant;
+
         [BoxGroup("참조"), SerializeField, LabelText("맞힐 레이어")]
         private LayerMask _hitMask = ~0;
 
@@ -58,6 +61,14 @@ namespace Enzeun.Runtime
 
         private float _nextSwingTime;
         private float _lastSwingTime = float.NegativeInfinity;
+
+        private void Awake()
+        {
+            if (_combatant == null)
+            {
+                _combatant = GetComponentInParent<PlayerCombatant>();
+            }
+        }
 
         private void OnDisable()
         {
@@ -100,7 +111,7 @@ namespace Enzeun.Runtime
                 _aimOrigin.position,
                 _aimOrigin.forward,
                 out RaycastHit hit,
-                _combatData.HitRange,
+                _combatData.HitRange + _growth.Stats.ReachBonus,
                 _hitMask,
                 QueryTriggerInteraction.Ignore);
 
@@ -122,9 +133,10 @@ namespace Enzeun.Runtime
             }
 
             int shownDamage = hitbox.Boss.CalculateDamage(BaseDamage, hitbox, _growth.Stats);
+            shownDamage = ApplyGrowthBonuses(shownDamage, out bool isJackpot);
 
             SetHitCount(HitCount + 1);
-            SpawnDamageNumber(shownDamage);
+            SpawnDamageNumber(shownDamage, isJackpot);
             PlayFeedbacks(_hitFeedbacks, hit.point);
             if (_network != null)
             {
@@ -132,6 +144,28 @@ namespace Enzeun.Runtime
             }
 
             hitbox.Boss.RequestHit(shownDamage);
+        }
+
+        /// <summary>
+        /// 성장 "받아치기"(패링 성공 직후 데미지 +비율)와 "대박 숟가락"(확률로 배율)을 적용한다. 2026-12-15.
+        /// </summary>
+        private int ApplyGrowthBonuses(int damage, out bool isJackpot)
+        {
+            PlayerStats stats = _growth.Stats;
+            float result = damage;
+            if (stats.CounterBonus > 0f && _combatant != null
+                && Time.time - _combatant.LastParrySuccessTime <= _combatData.CounterDuration)
+            {
+                result *= 1f + stats.CounterBonus;
+            }
+
+            isJackpot = stats.JackpotChance > 0f && UnityEngine.Random.value < stats.JackpotChance;
+            if (isJackpot)
+            {
+                result *= _combatData.JackpotMultiplier;
+            }
+
+            return Mathf.Max(damage, Mathf.RoundToInt(result));
         }
 
         /// <summary>
@@ -182,6 +216,9 @@ namespace Enzeun.Runtime
         [BoxGroup("연출"), SerializeField, LabelText("데미지 숫자 프리팹")]
         private DamageNumber _damageNumberPrefab;
 
+        [BoxGroup("연출"), SerializeField, LabelText("대박 숫자 프리팹 (비면 일반 숫자)")]
+        private DamageNumber _jackpotNumberPrefab;
+
         [BoxGroup("연출"), SerializeField, LabelText("데미지 숫자 거리 (조준점 앞, m)")]
         [Tooltip("맞은 자리 대신 화면 가운데(조준점) 앞 이 거리에 숫자를 띄운다. 보스 몸에 가려지지 않게 하려고(2026-12-15).")]
         private float _damageNumberDistance = 1.6f;
@@ -198,9 +235,15 @@ namespace Enzeun.Runtime
         /// <summary>
         /// 데미지 숫자를 화면 기준으로 띄운다. 조준점 앞에서 좌우·위로 조금 흩어지고, 카메라를 따라다녀 화면에서 벗어나지 않는다.
         /// </summary>
-        private void SpawnDamageNumber(int damage)
+        private void SpawnDamageNumber(int damage, bool isJackpot)
         {
-            if (_damageNumberPrefab == null)
+            DamageNumber prefab = _damageNumberPrefab;
+            if (isJackpot && _jackpotNumberPrefab != null)
+            {
+                prefab = _jackpotNumberPrefab;
+            }
+
+            if (prefab == null)
             {
                 return;
             }
@@ -208,7 +251,7 @@ namespace Enzeun.Runtime
             Vector3 offset = _aimOrigin.right * UnityEngine.Random.Range(-_damageNumberSpread.x, _damageNumberSpread.x)
                 + _aimOrigin.up * UnityEngine.Random.Range(0f, _damageNumberSpread.y);
             Vector3 position = _aimOrigin.position + _aimOrigin.forward * _damageNumberDistance + offset;
-            _damageNumberPrefab.Spawn(position, damage, _aimOrigin);
+            prefab.Spawn(position, damage, _aimOrigin);
         }
 
         private void PlayFeedbacks(MMF_Player feedbacks, Vector3 position)

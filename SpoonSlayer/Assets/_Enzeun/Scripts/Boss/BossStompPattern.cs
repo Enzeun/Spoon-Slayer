@@ -825,7 +825,13 @@ namespace Enzeun.Runtime
             }
 
             bool isUnderFoot = distance <= _underFootRadius;
-            bool isParried = target.ResolveStomp(center, impactTime, isUnderFoot, strike);
+            int hitsToDown = 3;
+            if (_boss.Difficulty != null)
+            {
+                hitsToDown = _boss.Difficulty.HitsToDown;
+            }
+
+            bool isParried = target.ResolveStomp(center, impactTime, isUnderFoot, strike, hitsToDown);
             if (!strike.IsParryable)
             {
                 // 패링할 수 없는 공격은 막는 공격이 아니라서 그로기·실패 알림과 관계없다.

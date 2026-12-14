@@ -73,9 +73,9 @@ namespace Enzeun.Runtime
             displayName.CopyFromTruncated(BuildLocalName());
             _displayName.Value = displayName;
 
-            // 성장 "최대 체력"은 판이 시작될 때 한 번 정한다. 남에게도 최대치를 알려 체력 바가 맞게 한다.
+            // 최대 체력은 모두 같다(2026-12-15: 버티는 횟수는 난이도와 "한 대 더 버티기"가 피해량으로 정한다). 남에게도 최대치를 알린다.
             PlayerStats stats = _combatant.Growth.Stats;
-            _combatant.Health.SetMaxHp(_combatant.Health.BaseMaxHp + stats.MaxHpBonus, true);
+            _combatant.Health.SetMaxHp(_combatant.Health.BaseMaxHp, true);
             _maxHp.Value = _combatant.Health.MaxHp;
             _groggyDurationBonus.Value = stats.GroggyDurationBonus;
 

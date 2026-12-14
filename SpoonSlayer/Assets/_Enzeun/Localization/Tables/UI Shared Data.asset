@@ -420,11 +420,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 843466155458564
-    m_Key: ui.skill.fling.name
+    m_Key: ui.skill.reach.name
     m_Metadata:
       m_Items: []
   - m_Id: 843466155458565
-    m_Key: ui.skill.fling.desc
+    m_Key: ui.skill.reach.desc
     m_Metadata:
       m_Items: []
   - m_Id: 843466155458566
@@ -437,6 +437,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 843466155458568
     m_Key: ui.skill.move.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458569
+    m_Key: ui.skill.jackpot.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458570
+    m_Key: ui.skill.jackpot.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458571
+    m_Key: ui.skill.counter.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843466155458572
+    m_Key: ui.skill.counter.desc
     m_Metadata:
       m_Items: []
   m_Metadata:
