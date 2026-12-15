@@ -44,6 +44,11 @@ MonoBehaviour:
     m_Localized: Dodged!
     m_Metadata:
       m_Items: []
+  - m_Id: 2005879349280768
+    m_Localized: '{0} is preparing to strike!'
+    m_Metadata:
+      m_Items:
+      - rid: 1931180276009140546
   references:
     version: 2
     RefIds:
@@ -53,3 +58,4 @@ MonoBehaviour:
         m_Entries: 
         m_SharedEntries:
         - id: 560395938136064
+        - id: 2005879349280768

@@ -39,6 +39,10 @@ MonoBehaviour:
     m_Key: combat.player.dodged
     m_Metadata:
       m_Items: []
+  - m_Id: 2005879349280768
+    m_Key: combat.boss.attackwarning
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

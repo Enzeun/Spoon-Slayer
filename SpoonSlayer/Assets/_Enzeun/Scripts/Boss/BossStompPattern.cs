@@ -113,6 +113,9 @@ namespace Enzeun.Runtime
         [ShowInInspector, ReadOnly, LabelText("마지막 공격 패턴")]
         public BossAttackPattern LastPattern { get; private set; }
 
+        /// <summary>내려찍기 준비(발 들기)가 시작될 때마다 모두에게 발생한다. 인자는 충돌 지점(바닥). 불바다는 제외.</summary>
+        public event Action<Vector3> StrikeRaised;
+
         /// <summary>누가 패링에 실패할 때마다 모두에게 발생한다. 인자는 실패한 사람의 클라이언트 ID 목록.</summary>
         public event Action<ulong[]> ParryBlamed;
 
@@ -771,6 +774,11 @@ namespace Enzeun.Runtime
             AttachFlash(strike);
             ShowArea(strike.Radius, strike.IsParryable, strike.Pattern);
             PlayFeedbacks(_raiseFeedbacks, ImpactPosition);
+            if (strike.Pattern != BossAttackPattern.Wipe)
+            {
+                StrikeRaised?.Invoke(ImpactPosition);
+            }
+
             await _body.RaiseAsync(strike, Mathf.Max(0.02f, feintStart - Time.time), ct);
             if (_boss.IsDead)
             {

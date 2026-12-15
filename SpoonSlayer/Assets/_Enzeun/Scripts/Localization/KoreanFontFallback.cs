@@ -18,7 +18,7 @@ namespace Enzeun.Runtime
 
         private static TMP_FontAsset _fontAsset;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        // [사용 안 함 2026-12-15] Noto Sans KR(Fonts/NotoSansKR-VariableFont_wght SDF)로 교체했다. 파일 삭제는 사용자 컨펌 후.
         private static void Install()
         {
             if (_fontAsset == null)

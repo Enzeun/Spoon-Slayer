@@ -1,3 +1,4 @@
+using MoreMountains.Feedbacks;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -23,6 +24,10 @@ namespace Enzeun.Runtime
 
         [SerializeField, LabelText("보호막 다리 색")]
         private Color _shieldColor = new Color(0.25f, 0.45f, 0.9f);
+
+        [SerializeField, LabelText("열린 다리가 바뀔 때 연출 (소리)")]
+        [Tooltip("\"저쪽이야\" 신호. 새로 열린 다리 자리에서 재생한다. 비어 있으면 없음.")]
+        private MMF_Player _openLegFeedbacks;
 
         private Renderer[][] _renderers;
         private Color[][] _baseColors;
@@ -63,6 +68,14 @@ namespace Enzeun.Runtime
         private void OnOpenLegChanged(int prev, int next)
         {
             Refresh();
+
+            // 처음 정해질 때(prev < 0)는 울리지 않고, 옮겨 갈 때만 울린다.
+            if (_openLegFeedbacks == null || prev < 0 || !_boss.IsHerdMode || next < 0 || next >= _legRoots.Length)
+            {
+                return;
+            }
+
+            _openLegFeedbacks.PlayFeedbacks(_legRoots[next].position);
         }
 
         private void OnStateChanged(BossState prev, BossState next)

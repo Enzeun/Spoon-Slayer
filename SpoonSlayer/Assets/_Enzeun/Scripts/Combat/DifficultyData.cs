@@ -16,6 +16,16 @@ namespace Enzeun.SO
     }
 
     /// <summary>
+    /// 보스가 공격을 준비할 때 화면 위 경고 문구를 띄우는 방식(GDD "시야 밖 공격 단서" 제안). 0번은 SO 설정값 규칙에 따라 None.
+    /// </summary>
+    public enum AttackWarningMode
+    {
+        None = 0,
+        OffScreenOnly = 1,
+        Always = 2,
+    }
+
+    /// <summary>
     /// 난이도 하나의 수치. 에셋 3개(캐주얼·하드·코리안). 기본값은 GDD "난이도" 표(확정 2026-12-11, 수치는 제안)의 캐주얼.
     /// GDD 원문 규칙:
     /// - 캐주얼은 "웃긴 실패", 하드·코리안은 게임을 많이 하는 사람의 긴장감을 위한 것이다.
@@ -113,6 +123,12 @@ namespace Enzeun.SO
         private int _hitsToDown = 3;
 
         public int HitsToDown => _hitsToDown;
+
+        [BoxGroup("시야 밖 공격 단서 (제안)"), SerializeField, LabelText("공격 경고 문구")]
+        [Tooltip("None: 안 띄움. OffScreenOnly: 내려찍을 자리가 내 화면 밖일 때만. Always: 공격마다.")]
+        private AttackWarningMode _attackWarning = AttackWarningMode.OffScreenOnly;
+
+        public AttackWarningMode AttackWarning => _attackWarning;
 
         #endregion
     }

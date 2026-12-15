@@ -494,6 +494,45 @@ MonoBehaviour:
     m_Localized: Damage +50% per level for 2s after a successful parry
     m_Metadata:
       m_Items: []
+  - m_Id: 2002431253905408
+    m_Localized: Quit Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2002431300042752
+    m_Localized: Demo v{0}
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 2002431304237056
+    m_Localized: 'Language: {0}'
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 2002431304237057
+    m_Localized: 'Display: Fullscreen'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2002431304237058
+    m_Localized: 'Display: Windowed'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2002431304237059
+    m_Localized: 'Resolution: {0}'
+    m_Metadata:
+      m_Items:
+      - rid: 1931180241634722251
+  - m_Id: 2005880959893504
+    m_Localized: Reset Progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2005880993447936
+    m_Localized: Are you sure? Click again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2005880993447937
+    m_Localized: Progress reset
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -535,3 +574,6 @@ MonoBehaviour:
         - id: 843466155458561
         - id: 843466155458563
         - id: 843466155458565
+        - id: 2002431300042752
+        - id: 2002431304237056
+        - id: 2002431304237059

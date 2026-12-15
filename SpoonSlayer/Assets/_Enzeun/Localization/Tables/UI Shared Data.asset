@@ -455,6 +455,42 @@ MonoBehaviour:
     m_Key: ui.skill.counter.desc
     m_Metadata:
       m_Items: []
+  - m_Id: 2002431253905408
+    m_Key: ui.menu.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2002431300042752
+    m_Key: ui.menu.version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2002431304237056
+    m_Key: ui.settings.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2002431304237057
+    m_Key: ui.settings.display.fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2002431304237058
+    m_Key: ui.settings.display.windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2002431304237059
+    m_Key: ui.settings.resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2005880959893504
+    m_Key: ui.menu.resetprogress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2005880993447936
+    m_Key: ui.menu.resetprogress.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2005880993447937
+    m_Key: ui.menu.resetprogress.done
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

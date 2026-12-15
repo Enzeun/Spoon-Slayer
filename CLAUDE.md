@@ -70,6 +70,9 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 - 빌드: `D:\Git\Spoon-Slayer\Builds\SpoonSlayer_Proto\`(+ 같은 폴더 zip). `Builds/`는 git에서 빠진다.
 - 사운드 구조(2026-12-11): Feel `MMF_Player`마다 `MMF_MMSoundManagerSound` 슬롯을 붙여 두었다(클립은 비어 있음, 비어 있으면 소리 없이 넘어감). 클립만 인스펙터에서 넣으면 된다. 소리 창구는 Bootstrap의 `SoundManager`(MMSoundManager, 씬 전환에도 유지), 설정·믹서는 Feel 것을 복제한 `Audio/SpoonSlayerSoundSettings`·`SpoonSlayerAudioMixer`(Master·Music·Sfx·UI). 슬롯 목록은 `Docs/작업메모_2026-12-11.md` 12절.
 - 사운드 클립(2026-12-11): Asset Store 팩에서 고른 wav만 `Assets/Imports/Audio/`에 넣어 13개 슬롯과 전투 음악(`Music/`)에 연결. 남의 숟가락 소리는 `PlayerNetwork.HitSoundRpc`(Unreliable) → `Feedbacks/RemoteHitFeedbacks`(3D 1.5~25m). 작업메모 16절. `Imports`는 git 제외라 다른 PC에서는 비어 보인다. 목록은 작업메모 13절.
+- 공포 효과음(2026-12-15): AAR Horror SFX Pack에서 wav 11개만 `Assets/Imports/Audio/AARHorror/`에 풀어 보스 소리(포효·금속 충격·징·심벌·배경)에 한 겹 더 얹음. 보스는 공포 팩, 플레이어는 카툰. 작업메모_2026-12-15 7절.
+- 데모 기본 요소(2026-12-15): 폰트 Noto Sans KR(`Fonts/`), 게임 종료(`QuitGameButton`), 언어·화면 모드·해상도(`DisplaySettingsView`, 프리팹 `Prefabs/UI/SettingsExtras`), 버전 표시(`VersionLabelView`). **버전은 정식 출시 전까지 0.1 고정.** 작업메모_2026-12-15 8절.
+- 진행도 삭제·폴리싱(2026-12-15 밤): 첫 화면 `ProgressResetButton`(두 번 클릭), 공격 경고 문구 `AttackWarningView`(난이도 SO `_attackWarning`, 이벤트 `BossStompPattern.StrikeRaised`), HUD 외곽선 머티리얼 `Fonts/NotoSansKR SDF Outline.mat`. 작업메모_2026-12-15 10절.
 - 결과 화면 "오늘의 범인"(2026-12-11): `PlayerNetwork` 개인 기록(타격·날아감·범인 횟수 NetworkVariable) → `ResultView` 1등 표시. 키 `ui.result.awards.title`, `ui.result.award.*`. 작업메모 14절.
 - 친구 테스트 안내·관찰 시트: `Docs/친구테스트_안내.md`.
 - ESC 메뉴·설정(2026-12-11): `EscMenuView`(감도·볼륨·첫 화면으로, 입력 에셋 `UI/Pause`), 설정 저장 `GameSettings`(PlayerPrefs, 볼륨은 믹서 파라미터 직접), 첫 판 조작 힌트 `ControlsHintView`, 끊김 안내(`SessionExitReason` → 첫 화면 문구). 작업메모 17절.
@@ -117,7 +120,7 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 **2026-12-15 정리한 순서 (작업메모_2026-12-15 5절)**: 친구 피드백("이도저도 아니다", "욕심이 많아 보인다", "발가락 때리면 다른 발이 안 보인다")을 받고, 새 기능은 멈추고 데모 범위로 좁혀 친구 테스트 2차를 하기로 했다.
 
 0. **약점 몰이 실험 보스로 친구 테스트**(2026-12-15 사용자 결정): 대기실 6번째 "실험: 약점 몰이". 몰려다니며 때리는 게 흩어져 때리는 것보다 웃긴지, 사고(볼링·단체로 날아가기)가 나는지 본다. 플레이어끼리 몸이 부딪히는지는 확인 안 함.
-1. **데모 범위 잠그기**(바위 거인 1마리·캐주얼·스킬 일부). 구조 변경이라 방식을 비교해 컨펌받고 진행.
+1. **데모 범위 잠그기는 보류**(2026-12-15 사용자 결정): 0번 결과로 핵심 루프를 정한 뒤 한다. 그때 범위는 보스만 제한, 강화·난이도는 열어 둔다. 작업메모_2026-12-15 9절.
 2. **억울함 줄이기 폴리싱**: 패링 전조 가독성, 바닥 그림자·방향 소리(GDD "보스" 제안), 타격·패링 소리, 범인 표시 가독성, HUD 정리.
 3. 새 빌드로 친구 테스트 2차 → 통과하면 모르는 사람 2~3팀(itch.io 비공개 링크) → Steam 페이지(100달러)·X 시작.
 4. 메뉴·UI 스킨·음악·보스 모델·OFL 폰트는 Steam 페이지 직전에.
@@ -138,7 +141,7 @@ GDD "프로토타입" 체크리스트 범위만 만든다. 목표는 "친구랑 
 - Smart String(`{0}`)을 쓰는 Localize String Event가 인자 없이 켜지면 서식 에러가 난다. 인자를 넣은 뒤 켜지도록, 나중에 켜질 UI는 꺼진 채 저장한다.
 - 테스트 팁(Unity MCP): 에디터에 포커스가 없으면 Play 모드 시간이 멈추고 Input System 이벤트 주입도 안 먹는다. `EditorApplication.isPaused = true; Time.captureFramerate = 60;` 후 `EditorApplication.Step()`을 반복해 프레임을 넘기고, 입력 대신 `SendMessage("Swing")`, `SendMessage("Press")`로 동작을 부른다. MCP 스크립트에서는 리플렉션(`BindingFlags`)과 UniTask 반환 메서드를 쓸 수 없다.
 - uGUI 슬라이더의 min/max를 onValueChanged 리스너를 붙인 뒤 바꾸면 값 보정 이벤트가 나가 그 값이 저장된다. 범위는 리스너 전(`Awake`)에 정한다(2026-12-11 감도 0.2 저장 버그).
-- `KoreanFontFallback`은 맑은 고딕을 런타임에 대체 폰트로 붙이는 임시 장치다. 출시 전 OFL 폰트(Noto Sans KR 등) TMP 에셋으로 교체한다.
+- 한글 폰트는 `Fonts/NotoSansKR-VariableFont_wght SDF`(동적, TMP 기본·대체 폰트)다(2026-12-15). 맑은 고딕 임시 장치 `KoreanFontFallback`은 꺼 두었고 파일 삭제는 컨펌 대기. 새 TMP 글자는 이 폰트를 쓴다. 동적 폰트라 Play 중 에셋 파일이 바뀔 수 있다(빌드 때 비움).
 - 빌드할 때 Addressables(Localization이 씀)가 "Addressables Build Report" 대화상자를 띄우면 에디터가 멈춘 채 기다린다(MCP 명령도 응답 없음). No를 누르면 계속된다. MCP로 빌드할 땐 이 창을 확인한다.
 - Facepunch Transport에도 `ReadOnly` 속성이 있어 Odin `ReadOnly`와 겹친다. 둘 다 쓰는 파일은 `using ReadOnlyAttribute = Sirenix.OdinInspector.ReadOnlyAttribute;`.
 - MCP 스크립트에서는 Facepunch 어셈블리를 참조할 수 없다. `System.Type.GetType("Netcode.Transports.Facepunch.FacepunchTransport, Facepunch Transport for Netcode for GameObjects")`로 다룬다.
