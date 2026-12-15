@@ -169,9 +169,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 606387458768903
-    m_Localized: "\uC88C\uD074\uB9AD \uC5F0\uD0C0: \uC21F\uAC00\uB77D\uC9C8     \uC6B0\uD074\uB9AD:
-      \uD328\uB9C1 (\uBCF4\uC2A4 \uB2E4\uB9AC\uAC00 \uBC88\uCA4D\uC77C \uB54C)    
-      ESC: \uBA54\uB274"
+    m_Localized: "\uC88C\uD074\uB9AD \uB204\uB974\uAE30\xB7\uC5F0\uD0C0: \uC21F\uAC00\uB77D\uC9C8    
+      \uC6B0\uD074\uB9AD: \uD328\uB9C1 (\uBCF4\uC2A4 \uB2E4\uB9AC\uAC00 \uBC88\uCA4D\uC77C
+      \uB54C)     ESC: \uBA54\uB274"
     m_Metadata:
       m_Items: []
   - m_Id: 606387458768904
@@ -353,8 +353,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 712034430976036
     m_Localized: "\uC88C\uD074\uB9AD\uC744 \uB204\uB974\uACE0 \uC788\uC73C\uBA74
-      \uC790\uB3D9\uC73C\uB85C \uB54C\uB9BD\uB2C8\uB2E4. \uB2E8\uACC4\uB9C8\uB2E4
-      \uCD08\uB2F9 2, 4, 6, 8, 10\uD0C0"
+      \uC790\uB3D9\uC73C\uB85C \uB54C\uB9BD\uB2C8\uB2E4(\uCC98\uC74C \uCD08\uB2F9
+      2\uD0C0). \uB2E8\uACC4\uB9C8\uB2E4 \uCD08\uB2F9 3, 4, 6, 8, 10\uD0C0"
     m_Metadata:
       m_Items: []
   - m_Id: 712034430976037

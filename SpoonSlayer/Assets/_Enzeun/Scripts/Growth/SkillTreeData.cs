@@ -139,7 +139,8 @@ namespace Enzeun.SO
     /// GDD 원문 규칙:
     /// - 보스를 잡을 때마다 보상을 받고, 보상으로 칸을 연다. 앞 칸을 열어야 다음 칸을 열 수 있다.
     /// - 트리를 5T → 1T로 나눈다. 처음에는 5T만, 보스를 하나 처음 깰 때마다 다음 Tier가 열린다.
-    /// - 자동 공격은 단계마다 초당 2 → 4 → 6 → 8 → 10. 5단계는 막바지 강화(1T).
+    /// - 자동 공격은 처음부터 있다(하이브리드, 2026-12-15 사용자 결정): 누르고 있으면 초당 2타, 연타하면 상한(10)까지 더 빠르게.
+    ///   강화 단계마다 초당 3 → 4 → 6 → 8 → 10. 5단계는 막바지 강화(1T).
     /// - 그로기 배율은 한 칸마다 패링 1번에 쌓이는 양 +10%(기본값에 더하는 방식).
     /// - 연 칸의 수(총 강화 횟수)가 숟가락 외형(재질)을 정한다.
     /// </summary>
@@ -152,16 +153,22 @@ namespace Enzeun.SO
         [Tooltip("확정 2026-12-11: Tier 수는 보스 수에 맞춘다. 처음 Tier는 처음부터 열려 있고, 마지막 Tier는 마지막 보스 바로 앞 보스를 깨면 열린다. 보스가 늘면 이 값과 칸 Tier를 같이 늘린다.")]
         private int _tierCount = 5;
 
-        [BoxGroup("자동 공격"), SerializeField, LabelText("단계별 초당 타수 (확정)")]
-        private float[] _autoAttackRates = { 2f, 4f, 6f, 8f, 10f };
+        [BoxGroup("자동 공격"), SerializeField, LabelText("강화 전 초당 타수 (확정)")]
+        [Tooltip("확정 2026-12-15: 처음부터 좌클릭을 누르고 있으면 이 속도로 때린다. 연타는 초당 상한까지 더 빠르게 때릴 수 있다.")]
+        private float _baseAutoAttackRate = 2f;
+
+        [BoxGroup("자동 공격"), SerializeField, LabelText("강화 단계별 초당 타수")]
+        [Tooltip("제안 2026-12-15: 기본 2타보다 빨라야 하므로 1단계를 3으로 올렸다.")]
+        private float[] _autoAttackRates = { 3f, 4f, 6f, 8f, 10f };
 
         [BoxGroup("칸"), SerializeField, LabelText("칸 목록"), ListDrawerSettings(ShowFoldout = true, ListElementLabelName = "Id")]
         private List<SkillNode> _nodes = new List<SkillNode>();
 
         public int TierCount => _tierCount;
         public IReadOnlyList<SkillNode> Nodes => _nodes;
+        public float BaseAutoAttackRate => _baseAutoAttackRate;
 
-        /// <summary>자동 공격 단계(1부터)의 초당 타수. 0단계면 0.</summary>
+        /// <summary>자동 공격 강화 단계(1부터)의 초당 타수. 0단계면 0(기본 속도는 <see cref="BaseAutoAttackRate"/>).</summary>
         public float GetAutoAttackRate(int level)
         {
             if (level <= 0 || _autoAttackRates == null || _autoAttackRates.Length == 0)

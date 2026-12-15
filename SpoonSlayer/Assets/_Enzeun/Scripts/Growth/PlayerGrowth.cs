@@ -95,7 +95,8 @@ namespace Enzeun.Runtime
             }
 
             int damage = 0;
-            float auto = 0f;
+            // 강화하지 않아도 누르고 있으면 기본 속도로 때린다(하이브리드, 2026-12-15).
+            float auto = tree.BaseAutoAttackRate;
             float weak = 0f;
             float groggyGain = 1f;
             float groggyTime = 0f;

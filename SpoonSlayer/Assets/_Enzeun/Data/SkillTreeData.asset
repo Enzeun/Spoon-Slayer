@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: SkillTreeData
   m_EditorClassIdentifier: Assembly-CSharp::Enzeun.SO.SkillTreeData
   _tierCount: 5
+  _baseAutoAttackRate: 2
   _autoAttackRates:
-  - 2
+  - 3
   - 4
   - 6
   - 8
