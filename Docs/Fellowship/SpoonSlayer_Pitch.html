@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spoon Slayer - Pitch & Roadmap</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1d1d1f; font-size: 10.5pt; line-height: 1.45; }
+  h1 { font-size: 30pt; margin: 0 0 2mm; letter-spacing: -0.5px; }
+  h2 { font-size: 14pt; margin: 5mm 0 2mm; border-bottom: 2px solid #1d1d1f; padding-bottom: 1mm; }
+  .tag { font-size: 14pt; color: #555; margin-bottom: 5mm; }
+  .meta { display: flex; gap: 6mm; flex-wrap: wrap; font-size: 9.5pt; color: #333; margin-bottom: 4mm; }
+  .meta span b { color: #000; }
+  img.hero { height: 74mm; object-fit: cover; }
+  img { width: 100%; border-radius: 3px; display: block; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .cap { font-size: 8.5pt; color: #666; margin: 1mm 0 2mm; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
+  th, td { border: 1px solid #ccc; padding: 1.6mm 2.2mm; text-align: left; vertical-align: top; }
+  th { background: #f2f2f2; }
+  ul { margin: 1mm 0; padding-left: 5mm; }
+  li { margin: 0.6mm 0; }
+  .page { page-break-after: always; }
+  .done { color: #1a1a1a; }
+  .todo { color: #1a1a1a; }
+</style>
+</head>
+<body>
+
+<div>
+  <h1>Spoon Slayer</h1>
+  <div class="tag">4 friends. 4 spoons. 1 building-sized boss.</div>
+  <div class="meta">
+    <span><b>Genre</b> First-person online co-op boss raid, comedy</span>
+    <span><b>Players</b> 1&ndash;4 (online, Steam)</span>
+    <span><b>Platform</b> PC (Steam)</span>
+    <span><b>Engine</b> Unity 6.3 LTS</span>
+    <span><b>Team</b> Solo developer (ENZEUN), South Korea</span>
+    <span><b>Target</b> Steam Early Access, November 2027</span>
+  </div>
+  <img class="hero" src="combat.png" alt="Combat">
+  <div class="cap">Current prototype: hitting the Rock Giant with a spoon. Placeholder art and UI.</div>
+
+  <h2>The game</h2>
+  <p>The boss is huge, serious and terrifying. You are tiny and holding cutlery. Every hit does almost nothing, so the team has to land thousands of them.</p>
+  <ul>
+    <li><b>Hit:</b> hold left click to keep spooning, or mash it to go faster.</li>
+    <li><b>Parry:</b> when the boss's leg flashes, right-click. Parries fill the boss's groggy gauge; when it is full, the boss kneels and everyone rushes its head.</li>
+    <li><b>Fail:</b> miss a parry and you ragdoll across the arena, and your name appears on everyone's screen as the reason the attempt failed.</li>
+    <li><b>Revive:</b> downed friends are revived by hitting their ragdoll with a spoon.</li>
+    <li><b>Grow:</b> spend boss rewards on a skill tree; your spoon upgrades from dirt to bronze, iron, silver, gold and a dragon spoon.</li>
+  </ul>
+  <p><b>Tone:</b> the boss never jokes, the players can't stop laughing. That contrast is the whole game.</p>
+
+  <h2>Why it can work</h2>
+  <ul>
+    <li><b>One-screenshot hook.</b> Tiny spoons against a giant boss, and a friend flying through the sky, read instantly in a capsule or a 10-second clip.</li>
+    <li><b>Friend-group co-op comedy</b> is one of the fastest-growing indie spaces, and it is driven by streamers and clips, which this game is built to produce.</li>
+    <li><b>Fits a solo developer.</b> Boss "body" (model, animation) is separated from boss "patterns" (logic, networking), so each new boss after launch is new content without new systems.</li>
+  </ul>
+</div>
+
+<div class="page">
+  <h2>Where development is now</h2>
+  <div class="grid">
+    <div><img src="dragon1.png" alt="Dragon phase 1"><div class="cap">Red Dragon, phase 1 (box-built placeholder model)</div></div>
+    <div><img src="dragon2.png" alt="Dragon phase 2"><div class="cap">Red Dragon, phase 2: flight</div></div>
+    <div><img src="lobby.png" alt="Lobby"><div class="cap">Lobby: boss select and difficulty</div></div>
+    <div><img src="skilltree.png" alt="Skill tree"><div class="cap">Skill tree (4 branches)</div></div>
+  </div>
+
+  <table>
+    <tr><th style="width:50%">Completed (playable today)</th><th>Remaining for launch</th></tr>
+    <tr>
+      <td>
+        <ul>
+          <li class="done">Online co-op for 1&ndash;4 players over Steam P2P (Netcode for GameObjects), host-authoritative, lobby and invites</li>
+          <li class="done">Core loop: hold-or-mash hitting, parry timing, groggy gauge, ragdoll knockback, revive-by-hitting</li>
+          <li class="done">5 bosses (4 giant variants + a two-phase red dragon) and 1 experimental boss</li>
+          <li class="done">53-node skill tree, persistent progress, spoon material tiers</li>
+          <li class="done">3 difficulties (Casual, Hard, "Korean")</li>
+          <li class="done">Results screen with "Today's Culprit" awards</li>
+          <li class="done">Korean / English localization, settings, sound and music</li>
+          <li class="done">First friend playtest (3 players): positive, 6 pieces of feedback applied</li>
+        </ul>
+      </td>
+      <td>
+        <ul>
+          <li class="todo">Lock the core loop through a second playtest round</li>
+          <li class="todo">Final art: boss models and animation, hands and spoons, arenas, UI, Steam capsule</li>
+          <li class="todo">Launch boss lineup and balance</li>
+          <li class="todo">Original music and key sound effects</li>
+          <li class="todo">External playtests with strangers; network stability at 4 players</li>
+          <li class="todo">Steam page, demo, trailer, creator outreach</li>
+          <li class="todo">More languages (e.g. Japanese, Chinese)</li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+
+  <h2>Roadmap to launch</h2>
+  <table>
+    <tr><th style="width:24%">When</th><th>Milestone</th></tr>
+    <tr><td>Dec 2026 &ndash; Jan 2027</td><td>Second playtest round with friends; lock the core loop</td></tr>
+    <tr><td>Q1 2027</td><td>Steam page live, first gameplay clips; art direction set and outsourcing begins</td></tr>
+    <tr><td>Q2 2027</td><td>First boss with final art (vertical slice); external playtests; public demo for Steam Next Fest (June)</td></tr>
+    <tr><td>Q3 2027</td><td>Remaining launch bosses, balance, polish, localization, using demo feedback</td></tr>
+    <tr><td>Nov 2027</td><td>Steam Early Access launch; new bosses as content updates afterwards</td></tr>
+  </table>
+
+  <h2>Use of funds (USD 50,000)</h2>
+  <table>
+    <tr><th>Area</th><th style="width:16%">Amount</th></tr>
+    <tr><td>Contract 3D artist (boss and character models, rigging, animation in one consistent style)</td><td>$18,000</td></tr>
+    <tr><td>Developer time (full-time focus on the game through launch)</td><td>$10,000</td></tr>
+    <tr><td>Player, UI and environment art (hands, spoon tiers, arenas, menus, Steam capsule)</td><td>$5,000</td></tr>
+    <tr><td>Marketing (trailer, festivals, creator outreach)</td><td>$6,000</td></tr>
+    <tr><td>Hardware and tools (dev PC upgrade, test hardware, licenses, Steam fee)</td><td>$4,000</td></tr>
+    <tr><td>Audio (original music, key sound effects)</td><td>$4,000</td></tr>
+    <tr><td>Playtesting and localization</td><td>$3,000</td></tr>
+  </table>
+</div>
+
+</body>
+</html>
